@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:waterflyiii/design/tokens.dart';
 import 'package:waterflyiii/animations.dart';
 import 'package:waterflyiii/auth.dart';
 import 'package:waterflyiii/extensions.dart';
@@ -237,6 +238,11 @@ class _NetEarningsChartPopupState extends State<NetEarningsChartPopup> {
                           height: 400,
                           width: MediaQuery.of(context).size.width,
                           child: SfCartesianChart(
+                            // 图表直接坐在卡片上：Syncfusion 默认会给自己铺一层底色，
+                            // 在白卡里就成了「卡里套一块灰」，仪表盘上同一屏
+                            // 五张图只有用了 Syncfusion 的三张有这现象。
+                            backgroundColor: Colors.transparent,
+                            plotAreaBackgroundColor: Colors.transparent,
                             primaryXAxis: CategoryAxis(
                               labelRotation: 90,
                               labelStyle: Theme.of(context).textTheme.labelSmall
@@ -278,8 +284,9 @@ class _NetEarningsChartPopupState extends State<NetEarningsChartPopup> {
                                 negativePointsColor: Theme.of(
                                   context,
                                 ).extension<TransactionColors>()!.negativeColor,
-                                intermediateSumColor: Colors.orange,
-                                totalSumColor: Colors.black,
+                                intermediateSumColor: context.cWarn,
+                                // 深色模式下纯黑几乎不可见，跟随主墨色
+                                totalSumColor: context.cInk,
                                 color: Theme.of(
                                   context,
                                 ).extension<TransactionColors>()!.positiveColor,

@@ -71,6 +71,9 @@ class _PiggyChartState extends State<PiggyChart> {
     }
     data.add(TimeSeriesChart(DateTime.now().toLocal(), total));
 
+    // 跟随主题主色（深色模式自动提亮）
+    final Color seriesColor = Theme.of(context).colorScheme.primary;
+
     chartData.add(
       LineSeries<TimeSeriesChart, DateTime>(
         dataSource: data,
@@ -78,11 +81,11 @@ class _PiggyChartState extends State<PiggyChart> {
         yValueMapper: (TimeSeriesChart data, _) => data.value,
         legendItemText: widget.piggy.id,
         animationDuration: animDurationEmphasized.inMilliseconds.toDouble() * 2,
-        color: Colors.blue,
-        markerSettings: const MarkerSettings(
+        color: seriesColor,
+        markerSettings: MarkerSettings(
           isVisible: true,
           borderWidth: 0,
-          color: Colors.blue,
+          color: seriesColor,
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:waterflyiii/auth.dart';
+import 'package:waterflyiii/design/tokens.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
 import 'package:waterflyiii/pages/transaction/tags.dart';
@@ -243,13 +244,11 @@ class FilterDialog extends StatelessWidget {
                         SizedBox(
                           width: inputWidth,
                           child: TextFormField(
-                            decoration: InputDecoration(
-                              filled: false,
-                              border: const OutlineInputBorder(),
-                              labelText: S
+                            decoration: context.fieldDecoration(
+                              label: S
                                   .of(context)
                                   .homeTransactionsDialogFilterSearch,
-                              prefixIcon: const Icon(Icons.search),
+                              icon: const Icon(Icons.search),
                             ),
                             initialValue: filters.text,
                             onChanged: (String value) {

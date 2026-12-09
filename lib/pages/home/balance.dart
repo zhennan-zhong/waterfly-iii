@@ -156,7 +156,7 @@ class _HomeBalanceState extends State<HomeBalance>
                                 const TextSpan(text: "\n"),
                                 TextSpan(
                                   text: account.attributes.lastActivity != null
-                                      ? DateFormat.yMd().add_Hms().format(
+                                      ? DateFormat.yMMMd().add_Hm().format(
                                           account.attributes.lastActivity!
                                               .toLocal(),
                                         )

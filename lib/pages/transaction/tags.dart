@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:waterflyiii/animations.dart';
 import 'package:waterflyiii/auth.dart';
+import 'package:waterflyiii/design/tokens.dart';
 import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
@@ -60,74 +61,56 @@ class _TransactionTagsState extends State<TransactionTags> {
   @override
   Widget build(BuildContext context) {
     log.finest(() => "build()");
-    final FocusNode disabledFocus = AlwaysDisabledFocusNode();
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: AnimatedHeight(
-            child: TextFormField(
-              enabled: widget.interactable,
-              controller: widget.textController,
-              maxLines: null,
-              readOnly: true,
-              focusNode: disabledFocus,
-              decoration: InputDecoration(
-                border: const OutlineInputBorder(),
-                labelText: S.of(context).transactionFormLabelTags,
-                icon: const Icon(Icons.bookmarks),
-                filled: !widget.interactable,
-                prefixIcon: widget.tagsController.tags.isNotEmpty
-                    ? Padding(
-                        padding: const .all(16),
-                        child: Wrap(
-                          spacing: 5,
-                          runSpacing: 5,
-                          children: widget.tagsController.tags
-                              .map(
-                                (String e) => InputChip(
-                                  label: Text(e),
-                                  onDeleted: () {
-                                    setState(() {
-                                      widget.tagsController.remove(e);
-                                      widget.textController.text =
-                                          (widget
-                                              .tagsController
-                                              .tags
-                                              .isNotEmpty)
-                                          ? " "
-                                          : "";
-                                    });
-                                  },
-                                ),
-                              )
-                              .toList(),
-                        ),
-                      )
-                    : null,
+    final List<String> tags = widget.tagsController.tags;
+    return InkWell(
+      onTap: widget.interactable ? () => _pickTags(context) : null,
+      child: AnimatedHeight(
+        child: tags.isEmpty
+            // 空态：占位文字就是「标签」，不再是浮动 label + 填充框。
+            ? Text(
+                S.of(context).transactionFormLabelTags,
+                style: context.rowValueStyle(color: context.cInkDisabled),
+              )
+            : Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: <Widget>[
+                  for (final String tag in tags)
+                    InputChip(
+                      label: Text(tag),
+                      visualDensity: .compact,
+                      onDeleted: () {
+                        setState(() {
+                          widget.tagsController.remove(tag);
+                          widget.textController.text =
+                              widget.tagsController.tags.isNotEmpty ? " " : "";
+                        });
+                      },
+                    ),
+                ],
               ),
-              onTap: () async {
-                final List<String>? tags = await showDialog<List<String>>(
-                  context: context,
-                  builder: (BuildContext context) => TagDialog(
-                    selectedTags: widget.tagsController.tags,
-                    enableAdd: widget.enableAdd,
-                  ),
-                );
-                // Cancelled
-                if (tags == null) {
-                  return;
-                }
-                setState(() {
-                  widget.tagsController.replace(tags);
-                  widget.textController.text =
-                      (widget.tagsController.tags.isNotEmpty) ? " " : "";
-                });
-              },
-            ),
-          ),
-        ),
-      ],
+      ),
     );
+  }
+
+  Future<void> _pickTags(BuildContext context) async {
+    final List<String>? tags = await showDialog<List<String>>(
+      context: context,
+      builder: (BuildContext context) => TagDialog(
+        selectedTags: widget.tagsController.tags,
+        enableAdd: widget.enableAdd,
+      ),
+    );
+    // Cancelled
+    if (tags == null) {
+      return;
+    }
+    setState(() {
+      widget.tagsController.replace(tags);
+      widget.textController.text = widget.tagsController.tags.isNotEmpty
+          ? " "
+          : "";
+    });
   }
 }
 
@@ -266,11 +249,14 @@ class _TagDialogState extends State<TagDialog> {
                     onSubmitted: (String value) => widget.enableAdd
                         ? _newTagSubmitted(setAlertState, allTags, value)
                         : null,
-                    decoration: InputDecoration(
-                      hintText: widget.enableAdd
-                          ? S.of(context).transactionDialogTagsHint
-                          : S.of(context).transactionDialogTagsTitle,
-                      icon: const Icon(Icons.bookmark_add),
+                    decoration: context
+                        .fieldDecoration(
+                          hint: widget.enableAdd
+                              ? S.of(context).transactionDialogTagsHint
+                              : S.of(context).transactionDialogTagsTitle,
+                          icon: const Icon(Icons.bookmark_add),
+                        )
+                        .copyWith(
                       suffixIcon: (showAddTag && widget.enableAdd)
                           ? Padding(
                               padding: const EdgeInsetsDirectional.only(
@@ -287,7 +273,7 @@ class _TagDialogState extends State<TagDialog> {
                               ),
                             )
                           : null,
-                    ),
+                        ),
                   ),
                   const Divider(),
                 ];

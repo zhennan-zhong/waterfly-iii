@@ -112,13 +112,16 @@ class BillChartState extends State<BillChart> {
       (DateTime d, double v) => chartDataBalance.add(TimeSeriesChart(d, v)),
     );
 
+    // 跟随主题主色，深色模式下自动提亮，避免图表里出现与全站脱节的系统蓝
+    final Color seriesColor = Theme.of(context).colorScheme.primary;
+
     return <CartesianSeries<TimeSeriesChart, DateTime>>[
       AreaSeries<TimeSeriesChart, DateTime>(
         dataSource: chartDataBalance,
         xValueMapper: (TimeSeriesChart data, _) => data.time,
         yValueMapper: (TimeSeriesChart data, _) => data.value,
         animationDuration: animDurationEmphasized.inMilliseconds.toDouble() * 2,
-        color: Colors.blue,
+        color: seriesColor,
         opacity: 0.4,
       ),
       LineSeries<TimeSeriesChart, DateTime>(
@@ -126,11 +129,11 @@ class BillChartState extends State<BillChart> {
         xValueMapper: (TimeSeriesChart data, _) => data.time,
         yValueMapper: (TimeSeriesChart data, _) => data.value,
         animationDuration: animDurationEmphasized.inMilliseconds.toDouble() * 2,
-        color: Colors.blue,
-        markerSettings: const MarkerSettings(
+        color: seriesColor,
+        markerSettings: MarkerSettings(
           isVisible: true,
           borderWidth: 0,
-          color: Colors.blue,
+          color: seriesColor,
         ),
       ),
     ];

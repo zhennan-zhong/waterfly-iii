@@ -5,15 +5,19 @@ import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_charts/charts.dart' show SortingOrder;
+import 'package:waterflyiii/design/tokens.dart';
+import 'package:waterflyiii/pages/bills/addedit.dart';
 import 'package:waterflyiii/auth.dart';
 import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
 import 'package:waterflyiii/pages/bills/billdetails.dart';
 import 'package:waterflyiii/pages/navigation.dart';
+import 'package:waterflyiii/pages/transaction/dialogs/delete.dart';
 import 'package:waterflyiii/settings.dart';
 import 'package:waterflyiii/theme.dart';
 import 'package:waterflyiii/timezonehandler.dart';
+import 'package:waterflyiii/pages/create/form_scaffold.dart';
 import 'package:waterflyiii/widgets/privacybutton.dart';
 
 class BillsPage extends StatefulWidget {
@@ -66,12 +70,28 @@ class _BillsPageState extends State<BillsPage>
     _tzHandler = context.read<FireflyService>().tzHandler;
   }
 
+  /// 新建账单：成功后 setState 一次即可，FutureBuilder 会重新取数据。
+  Future<void> _createBill() async {
+    final NavigatorState nav = Navigator.of(context);
+    final bool? created = await nav.push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const BillAddEditPage()),
+    );
+    if ((created ?? false) && mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     log.finest(() => "build()");
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<NavPageElements>().appBarActions = <Widget>[
+        IconButton(
+          icon: const Icon(Icons.add),
+          tooltip: S.of(context).billTitleAdd,
+          onPressed: _createBill,
+        ),
         IconButton(
           icon: const Icon(Icons.settings),
           tooltip: S.of(context).generalSettings,
@@ -126,17 +146,120 @@ class _BillsPageState extends State<BillsPage>
                 );
               }
 
+              final Map<String, List<BillRead>> data = snapshot.data!;
+              // 没有账单时原来什么都不渲染 —— 整页白板，看起来像页面坏了。
+              final bool isEmpty =
+                  data.isEmpty ||
+                  data.values.every((List<BillRead> l) => l.isEmpty);
+              if (isEmpty) {
+                return _buildEmptyState(context);
+              }
+
               // For privacy mode
               context.watch<SettingsProvider>().privacyMode;
 
               return Padding(
                 padding: const .fromLTRB(8, 0, 8, 8),
                 child: _billsLayout == .list
-                    ? _listBuilder(snapshot.data!)
-                    : _groupBuilder(snapshot.data!),
+                    ? _listBuilder(data)
+                    : _groupBuilder(data),
               );
             },
       ),
+    );
+  }
+
+  /// 空状态：与存钱罐页同一套（88 圆底 + 44 线性图标 + 600 主文案 + 次要说明）。
+  Widget _buildEmptyState(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: context.cFill,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.receipt_long_outlined,
+              size: 44,
+              color: context.cInkTertiary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            S.of(context).billsEmptyTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              height: 24 / 17,
+              fontWeight: FontWeight.w600,
+              color: context.cInk,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            S.of(context).billsEmptySubtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              height: 20 / 14,
+              color: context.cInkTertiary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          FilledButton.tonalIcon(
+            onPressed: _createBill,
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(S.of(context).billTitleAdd),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// 删除账单。账单没有详情页，所以长按是唯一不新增控件的入口。
+  Future<void> _deleteBill(BillRead bill) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => DeletionConfirmDialog(
+        title: S.of(context).billTitleDelete,
+        message: S.of(context).billDeleteConfirm,
+        onConfirm: () => _deleteBillRequest(bill),
+      ),
+    );
+    if ((ok ?? false) && mounted) {
+      setState(() {});
+    }
+  }
+
+  /// 真正发 DELETE。对话框负责转圈，这里只回结果 + 弹错误。
+  Future<bool> _deleteBillRequest(BillRead bill) async {
+    try {
+      final FireflyIii api = context.read<FireflyService>().api;
+      final Response<dynamic> resp = await api.v1BillsIdDelete(id: bill.id);
+      if (!resp.isSuccessful) {
+        log.severe("Delete bill failed: ${apiErrorText(resp)}");
+        _showError(apiErrorText(resp));
+        return false;
+      }
+      return true;
+    } catch (e, stackTrace) {
+      log.severe("Error while deleting bill", e, stackTrace);
+      _showError(exceptionText(e));
+      return false;
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -266,6 +389,8 @@ class _BillsPageState extends State<BillsPage>
               : const .all(.circular(12)),
         ),
         isThreeLine: false,
+        // 手机端原来建完就删不掉，只能开网页。长按删除，和交易列表同一个手势。
+        onLongPress: () => _deleteBill(bill),
         trailing: RichText(
           textAlign: .end,
           maxLines: 2,
@@ -342,7 +467,7 @@ class _BillsPageState extends State<BillsPage>
             ),
         style: Theme.of(
           context,
-        ).textTheme.bodySmall!.copyWith(color: Colors.orangeAccent),
+        ).textTheme.bodySmall!.copyWith(color: context.cWarn),
       );
     }
 

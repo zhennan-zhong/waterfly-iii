@@ -11,10 +11,12 @@ import 'package:provider/provider.dart';
 import 'package:quick_actions/quick_actions.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:waterflyiii/auth.dart';
+import 'package:waterflyiii/design/theme_provider.dart';
 import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/pages/settings/connection.dart';
 import 'package:waterflyiii/pages/settings/debug.dart';
+import 'package:waterflyiii/pages/settings/theme_studio.dart';
 import 'package:waterflyiii/pages/transaction/tags.dart';
 import 'package:waterflyiii/settings.dart';
 
@@ -102,6 +104,16 @@ class SettingsPageState extends State<SettingsPage>
               },
             );
           },
+        ),
+
+        // 主题工作室：配色自由搭配、可存成自己的主题、随时恢复默认
+        ListTile(
+          title: Text(S.of(context).themeStudioTitle),
+          subtitle: Text(context.watch<ThemeProvider>().active.name),
+          leading: const CircleAvatar(child: Icon(Icons.palette_outlined)),
+          trailing: const Icon(Icons.chevron_right, size: 20),
+          onTap: () =>
+              Navigator.of(context).push(ThemeStudioPage.route()),
         ),
 
         // Lockscreen

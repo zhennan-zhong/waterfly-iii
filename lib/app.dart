@@ -12,6 +12,9 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:quick_actions/quick_actions.dart';
 import 'package:waterflyiii/auth.dart';
+import 'package:waterflyiii/design/theme_config.dart';
+import 'package:waterflyiii/design/theme_provider.dart';
+import 'package:waterflyiii/design/tokens.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/layout.dart';
 import 'package:waterflyiii/notifications/application/listeners/notification_listener.dart';
@@ -74,6 +77,7 @@ class _WaterflyAppState extends State<WaterflyApp> {
   late final FireflyCurrencyResolver _currencyResolver =
       FireflyCurrencyResolver(ApiFireflyCurrencyGateway(_fireflyService));
   final SettingsProvider _settingsProvider = SettingsProvider();
+  final ThemeProvider _themeProvider = ThemeProvider();
   final LayoutProvider _layoutProvider = LayoutProvider();
   late final NotificationFeatureScope _notificationFeatureScope =
       NotificationFeatureScope.encrypted(currencyResolver: _currencyResolver);
@@ -217,22 +221,30 @@ class _WaterflyAppState extends State<WaterflyApp> {
   }
 
   Future<void> _handleStartup() async {
-    log.finer(() => "Load Step 1: Loading Settings");
-    await _settingsProvider.loadSettings();
-    await _ensureNotificationListenerRegistered();
+    try {
+      log.finer(() => "Load Step 1: Loading Settings");
+      await _settingsProvider.loadSettings();
+      await _themeProvider.load();
+      await _ensureNotificationListenerRegistered();
 
-    log.finer(() => "Load Step 2: Sign in");
-    final bool signedIn = await _fireflyService.signInFromStorage();
-    if (signedIn) {
-      await _fireflyService.tzHandler.setUseServerTime(
-        _settingsProvider.useServerTime,
-      );
-    }
-    await _initializeNotificationMigration();
+      log.finer(() => "Load Step 2: Sign in");
+      final bool signedIn = await _fireflyService.signInFromStorage();
+      if (signedIn) {
+        await _fireflyService.tzHandler.setUseServerTime(
+          _settingsProvider.useServerTime,
+        );
+      }
+      await _initializeNotificationMigration();
 
-    log.finer(() => "Loading done.");
-    if (mounted) {
-      setState(() => _startup = false);
+      log.finer(() => "Loading done.");
+    } catch (error, stackTrace) {
+      // Never strand the user on the splash spinner when secure storage or
+      // the encrypted notification database fails to initialize (issue #896).
+      log.severe('Startup failed', error, stackTrace);
+    } finally {
+      if (mounted) {
+        setState(() => _startup = false);
+      }
     }
   }
 
@@ -269,6 +281,7 @@ class _WaterflyAppState extends State<WaterflyApp> {
     unawaited(_resourceLabels.close());
     _fireflyService.dispose();
     _settingsProvider.dispose();
+    _themeProvider.dispose();
     _layoutProvider.dispose();
     super.dispose();
   }
@@ -337,15 +350,18 @@ class _WaterflyAppState extends State<WaterflyApp> {
 
     return DynamicColorBuilder(
       builder: (ColorScheme? cSchemeDynamicLight, ColorScheme? cSchemeDynamicDark) {
-        final ColorScheme cSchemeLight = .fromSeed(seedColor: Colors.blue);
-        final ColorScheme cSchemeDark =
-            .fromSeed(
-              seedColor: Colors.blue,
-              brightness: Brightness.dark,
-            ).copyWith(
-              surfaceContainerHighest: Colors.blueGrey.shade900,
-              onSurfaceVariant: Colors.white,
-            );
+        // 设计稿色板：以墨蓝为种子，再把关键角色覆盖成精确 hex。
+        // 不用 fromSeed 的默认结果 —— M3 色调算法会把墨蓝洗成通用蓝。
+        final ThemeProvider themes = context.watch<ThemeProvider>();
+        final AppThemeConfig themeConfig = themes.active;
+        final ColorScheme cSchemeLight = _schemeFor(
+          themeConfig.light,
+          .light,
+        );
+        final ColorScheme cSchemeDark = _schemeFor(
+          themeConfig.darkPalette,
+          .dark,
+        );
 
         log.finest(
           () =>
@@ -364,6 +380,7 @@ class _WaterflyAppState extends State<WaterflyApp> {
             ChangeNotifierProvider<SettingsProvider>.value(
               value: _settingsProvider,
             ),
+            ChangeNotifierProvider<ThemeProvider>.value(value: _themeProvider),
             ChangeNotifierProvider<LayoutProvider>.value(
               value: _layoutProvider,
             ),
@@ -401,51 +418,17 @@ class _WaterflyAppState extends State<WaterflyApp> {
 
             return MaterialApp(
               title: 'Waterfly III',
-              theme: ThemeData(
+              theme: _themeData(
                 brightness: .light,
-                colorScheme: lightScheme,
-                useMaterial3: true,
-                extensions: <ThemeExtension<dynamic>>[
-                  if (useDynamicLight)
-                    NotificationCardTheme(
-                      surfaceColor: lightScheme.surfaceContainerLowest,
-                      nestedSurfaceColor: lightScheme.surfaceContainerLow,
-                      deepNestedSurfaceColor: lightScheme.surfaceContainer,
-                    ),
-                  const TransactionColors(
-                    positiveColor: Colors.green,
-                    negativeColor: Colors.red,
-                    transferColor: Colors.blue,
-                    neutralColor: Colors.grey,
-                  ),
-                ],
-                // See https://github.com/flutter/flutter/issues/131042#issuecomment-1690737834
-                appBarTheme: const AppBarTheme(shape: RoundedRectangleBorder()),
-                pageTransitionsTheme: const PageTransitionsTheme(
-                  builders: <TargetPlatform, PageTransitionsBuilder>{
-                    TargetPlatform.android:
-                        PredictiveBackPageTransitionsBuilder(),
-                  },
-                ),
+                config: themeConfig,
+                scheme: lightScheme,
+                useDynamic: useDynamicLight,
               ),
-              darkTheme: ThemeData(
+              darkTheme: _themeData(
                 brightness: .dark,
-                colorScheme: darkScheme,
-                useMaterial3: true,
-                extensions: <ThemeExtension<dynamic>>[
-                  TransactionColors(
-                    positiveColor: Colors.green,
-                    negativeColor: Colors.red.shade300,
-                    transferColor: Colors.blue,
-                    neutralColor: Colors.grey,
-                  ),
-                  if (useDynamicDark)
-                    NotificationCardTheme(
-                      surfaceColor: darkScheme.surfaceContainerHigh,
-                      nestedSurfaceColor: darkScheme.surfaceContainerLow,
-                      deepNestedSurfaceColor: darkScheme.surfaceContainer,
-                    ),
-                ],
+                config: themeConfig,
+                scheme: darkScheme,
+                useDynamic: useDynamicDark,
               ),
               themeMode: settings.theme,
               localizationsDelegates: <LocalizationsDelegate<dynamic>>[
@@ -455,6 +438,19 @@ class _WaterflyAppState extends State<WaterflyApp> {
               supportedLocales: S.supportedLocales,
               locale: settings.locale,
               navigatorKey: navigatorKey,
+              // Android 15+ forces edge-to-edge for apps targeting SDK 35+.
+              // Pages end in a scroll view with no bottom inset handling, so
+              // the last item hides behind the system navigation bar. Keep the
+              // inset at the root instead of patching every page (issue #892).
+              builder: (BuildContext context, Widget? child) => ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: SafeArea(
+                  top: false,
+                  left: false,
+                  right: false,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
               home: _getHome(settings, firefly),
             );
           },
@@ -462,4 +458,160 @@ class _WaterflyAppState extends State<WaterflyApp> {
       },
     );
   }
+}
+
+// ─────────────────────────────────────────────────────────────
+// 主题装配
+//
+// 以前这一整块写死在 build() 里，换主题只能改源码。现在拆成三个纯函数：
+// 色板 → ColorScheme → ThemeData。自定义主题只影响配色与圆角，
+// 结构与交互一律不变。
+// ─────────────────────────────────────────────────────────────
+
+ColorScheme _schemeFor(ThemePalette p, Brightness brightness) {
+  final bool dark = brightness == Brightness.dark;
+  final Color onSecondary = p.transfer.computeLuminance() > 0.55
+      ? const Color(0xFF101418)
+      : Colors.white;
+  return ColorScheme.fromSeed(
+    seedColor: p.primary,
+    brightness: brightness,
+  ).copyWith(
+    primary: p.primary,
+    onPrimary: p.onPrimary,
+    primaryContainer: p.primaryContainer,
+    onPrimaryContainer: p.onPrimaryContainer,
+    secondary: p.transfer,
+    onSecondary: onSecondary,
+    tertiary: p.transfer,
+    onTertiary: onSecondary,
+    surface: p.surface,
+    onSurface: p.ink,
+    onSurfaceVariant: p.inkSecondary,
+    surfaceContainerLowest: dark ? p.page : Colors.white,
+    surfaceContainerLow: p.page,
+    surfaceContainer: p.fill,
+    surfaceContainerHigh: p.hairline,
+    surfaceContainerHighest: p.surfaceContainerHighest,
+    outline: p.outline,
+    outlineVariant: p.hairline,
+    error: p.error,
+    onError: dark ? const Color(0xFF601410) : Colors.white,
+    errorContainer: dark ? const Color(0xFF601410) : const Color(0xFFFBE9E7),
+    onErrorContainer: dark ? const Color(0xFFF9DEDC) : const Color(0xFF601410),
+  );
+}
+
+/// 动态取色（系统壁纸）开启时，把动态 scheme 反推成一套令牌，
+/// 让全 App 的 cXxx 也跟着系统配色走，而不是页面底色还停在旧主题。
+ThemePalette _paletteFromScheme(ColorScheme s, bool dark) => ThemePalette(
+  primary: s.primary,
+  page: s.surfaceContainerLow,
+  surface: s.surface,
+  fill: s.surfaceContainer,
+  hairline: s.outlineVariant,
+  ink: s.onSurface,
+  inkSecondary: s.onSurfaceVariant,
+  inkTertiary: s.onSurfaceVariant,
+  moneyIn: dark ? Tok.moneyInDark : Tok.moneyIn,
+  moneyOut: dark ? Tok.moneyOutDark : Tok.moneyOut,
+  transfer: dark ? Tok.transferDark : Tok.transfer,
+  error: s.error,
+  warn: dark ? Tok.warnDark : Tok.warn,
+);
+
+ThemeData _themeData({
+  required Brightness brightness,
+  required AppThemeConfig config,
+  required ColorScheme scheme,
+  required bool useDynamic,
+}) {
+  final bool dark = brightness == Brightness.dark;
+  final ThemePalette palette = useDynamic
+      ? _paletteFromScheme(scheme, dark)
+      : (dark ? config.darkPalette : config.light);
+  final ThemeRadius radius = config.radius;
+
+  return ThemeData(
+    brightness: brightness,
+    colorScheme: scheme,
+    useMaterial3: true,
+    scaffoldBackgroundColor: palette.page,
+    inputDecorationTheme: Tok.inputTheme(
+      dark: dark,
+      palette: palette,
+      radius: radius.control,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: palette.surface,
+      modalBackgroundColor: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(radius.sheet),
+        ),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(radius.sheet)),
+      ),
+    ),
+    // M3 的 Card 默认色是 surfaceContainerLow，而本设计的页底色正好就是
+    // 这个值，会导致卡片与背景融为一体。这里把卡片强制成 surface，
+    // 靠底色差而非投影建立层级。
+    cardTheme: CardThemeData(
+      color: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius.card),
+      ),
+    ),
+    // FAB 是页面上唯一的「行动召唤」，用主色实底，
+    // 不用 M3 默认的 primaryContainer（浅到接近白色，在浅灰页底上看不见）。
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: palette.primary,
+      foregroundColor: palette.onPrimary,
+      elevation: 2,
+      focusElevation: 4,
+      hoverElevation: 4,
+      highlightElevation: 6,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(radius.fab)),
+      ),
+    ),
+    extensions: <ThemeExtension<dynamic>>[
+      if (useDynamic)
+        NotificationCardTheme(
+          surfaceColor: dark
+              ? scheme.surfaceContainerHigh
+              : scheme.surfaceContainerLowest,
+          nestedSurfaceColor: scheme.surfaceContainerLow,
+          deepNestedSurfaceColor: scheme.surfaceContainer,
+        ),
+      TransactionColors(
+        positiveColor: palette.moneyIn,
+        negativeColor: palette.moneyOut,
+        transferColor: palette.transfer,
+        neutralColor: palette.inkTertiary,
+      ),
+      AppThemeTokens(palette: palette, radius: radius, isDark: dark),
+    ],
+    appBarTheme: AppBarTheme(
+      shape: const RoundedRectangleBorder(),
+      backgroundColor: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: <TargetPlatform, PageTransitionsBuilder>{
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+      },
+    ),
+  );
 }

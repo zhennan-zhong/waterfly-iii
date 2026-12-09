@@ -43,25 +43,26 @@ class LabelAmountChart {
 }
 
 final List<charts.Color> possibleChartColors = <charts.Color>[
-  // https://sronpersonalpages.nl/~pault/#fig:scheme_muted (fig.4)
-  // rose
-  const charts.Color(r: 204, g: 102, b: 119),
-  // indigo - actually blue from fig.3
-  const charts.Color(r: 0, g: 119, b: 187),
-  // sand - actually yellow from fig.5
-  const charts.Color(r: 238, g: 204, b: 102),
-  // green
-  const charts.Color(r: 17, g: 119, b: 51),
-  // cyan - actually from fig.3
-  const charts.Color(r: 51, g: 187, b: 238),
-  // wine - disabled as black reads poorly
-  //const charts.Color(r: 136, g: 34, b: 85),
-  // teal
-  const charts.Color(r: 68, g: 170, b: 153),
-  // olive
-  const charts.Color(r: 153, g: 153, b: 51),
-  // purple
-  const charts.Color(r: 170, g: 68, b: 153),
+  // 与主色（墨蓝 #2B4B7C）同一族的中低饱和分类色。
+  // 原调色板取自 sronpersonalpages 的 muted 方案，玫瑰/靛蓝/沙黄偏艳，
+  // 和「墨蓝 + 灰阶」的层级语言放一起会抢戏，换成下面这组：
+  // 亮度都落在 45~55%，浅色底和深色底都能读，色相互相拉开 ≥30°。
+  // 1. 墨蓝（主色提亮版）
+  const charts.Color(r: 62, g: 95, b: 146),
+  // 2. 砖红（与「钱流出」同源，但不当作语义色使用）
+  const charts.Color(r: 192, g: 57, b: 43),
+  // 3. 赭黄
+  const charts.Color(r: 192, g: 138, b: 46),
+  // 4. 松绿
+  const charts.Color(r: 47, g: 138, b: 99),
+  // 5. 石板青
+  const charts.Color(r: 59, g: 124, b: 140),
+  // 6. 紫灰
+  const charts.Color(r: 110, g: 92, b: 142),
+  // 7. 岩灰（用于「其他」类，刻意收着）
+  const charts.Color(r: 122, g: 138, b: 160),
+  // 8. 橄榄
+  const charts.Color(r: 126, g: 138, b: 60),
 ];
 
 final List<Color> possibleChartColorsDart = <Color>[

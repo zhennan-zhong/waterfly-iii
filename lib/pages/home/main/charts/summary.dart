@@ -37,6 +37,11 @@ class SummaryChart extends StatelessWidget {
     }
 
     return SfCartesianChart(
+      // 图表直接坐在卡片上：Syncfusion 默认会给自己铺一层底色，
+      // 在白卡里就成了「卡里套一块灰」，仪表盘上同一屏
+      // 五张图只有用了 Syncfusion 的三张有这现象。
+      backgroundColor: Colors.transparent,
+      plotAreaBackgroundColor: Colors.transparent,
       primaryXAxis: DateTimeAxis(
         labelStyle: Theme.of(
           context,
@@ -195,6 +200,11 @@ class _SummaryChartPopupState extends State<SummaryChartPopup> {
                           height: 300,
                           width: MediaQuery.of(context).size.width,
                           child: SfCartesianChart(
+                            // 图表直接坐在卡片上：Syncfusion 默认会给自己铺一层底色，
+                            // 在白卡里就成了「卡里套一块灰」，仪表盘上同一屏
+                            // 五张图只有用了 Syncfusion 的三张有这现象。
+                            backgroundColor: Colors.transparent,
+                            plotAreaBackgroundColor: Colors.transparent,
                             primaryXAxis: DateTimeAxis(
                               enableAutoIntervalOnZooming: true,
                               labelStyle: Theme.of(context)

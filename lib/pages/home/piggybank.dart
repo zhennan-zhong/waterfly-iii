@@ -8,11 +8,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:waterflyiii/animations.dart';
 import 'package:waterflyiii/auth.dart';
+import 'package:waterflyiii/design/tokens.dart';
+import 'package:waterflyiii/pages/create/form_scaffold.dart';
+import 'package:waterflyiii/pages/piggybank/addedit.dart';
 import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
 import 'package:waterflyiii/pages/home.dart';
 import 'package:waterflyiii/pages/home/piggybank/chart.dart';
+import 'package:waterflyiii/pages/transaction/dialogs/delete.dart';
 import 'package:waterflyiii/settings.dart';
 import 'package:waterflyiii/theme.dart';
 import 'package:waterflyiii/widgets/input_number.dart';
@@ -62,6 +66,11 @@ class _HomePiggybankState extends State<HomePiggybank>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PageActions>().set(widget.key!, <Widget>[
         IconButton(
+          icon: const Icon(Icons.add),
+          tooltip: S.of(context).piggyTitleAdd,
+          onPressed: _createPiggybank,
+        ),
+        IconButton(
           icon: const Icon(Icons.account_balance_wallet_outlined),
           tooltip: S.of(context).homePiggyAvailableAmounts,
           onPressed: _showAvailableAmountsSheet,
@@ -69,6 +78,61 @@ class _HomePiggybankState extends State<HomePiggybank>
         const PrivacyButton(),
       ]);
     });
+  }
+
+  /// 新建存钱罐：成功后把分页状态重置一次，等于重新拉第一页。
+  Future<void> _createPiggybank() async {
+    final NavigatorState nav = Navigator.of(context);
+    final bool? created = await nav.push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const PiggyBankAddEditPage()),
+    );
+    if ((created ?? false) && mounted) {
+      setState(() => _pagingState = _pagingState.reset());
+    }
+  }
+
+  /// 长按存钱罐 → 删除。只删罐子本身，已经发生的交易不受影响。
+  Future<void> _deletePiggy(BuildContext rowContext, PiggyBankRead piggy) async {
+    final bool? ok = await showDialog<bool>(
+      context: rowContext,
+      builder: (BuildContext context) => DeletionConfirmDialog(
+        title: S.of(context).piggyTitleDelete,
+        message: S.of(context).piggyDeleteConfirm,
+        onConfirm: () => _deletePiggyRequest(piggy),
+      ),
+    );
+    if ((ok ?? false) && mounted) {
+      setState(() => _pagingState = _pagingState.reset());
+    }
+  }
+
+  /// 真正发 DELETE。对话框负责转圈，这里只回结果 + 弹错误。
+  Future<bool> _deletePiggyRequest(PiggyBankRead piggy) async {
+    try {
+      final FireflyService svc = context.read<FireflyService>();
+      final Response<dynamic> resp = await svc.api.v1PiggyBanksIdDelete(
+        id: piggy.id,
+      );
+      if (!resp.isSuccessful) {
+        log.severe("Delete piggy bank failed: ${apiErrorText(resp)}");
+        _showError(apiErrorText(resp));
+        return false;
+      }
+      return true;
+    } catch (e, stackTrace) {
+      log.severe("Error while deleting piggy bank", e, stackTrace);
+      _showError(exceptionText(e));
+      return false;
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
   }
 
   Future<void> _fetchPage() async {
@@ -358,6 +422,7 @@ class _HomePiggybankState extends State<HomePiggybank>
                       ],
                     ),
                   ),
+                  onLongPress: () => _deletePiggy(context, piggy),
                   onTap: () {
                     showDialog<void>(
                       context: context,
@@ -375,20 +440,55 @@ class _HomePiggybankState extends State<HomePiggybank>
             );
           },
           noItemsFoundIndicatorBuilder: (BuildContext context) => Center(
-            child: Column(
-              crossAxisAlignment: .center,
-              mainAxisAlignment: .center,
-              children: <Widget>[
-                Text(
-                  S.of(context).homePiggyNoAccounts,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const Icon(Icons.savings_outlined, size: 200),
-                Text(
-                  S.of(context).homePiggyNoAccountsSubtitle,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // 原来是 200dp 的实心黑猪，体积和重量都超过了页面标题，
+                  // 空状态不该是页面上最响的东西。改成 88 的浅色圆底 + 44 线性图标。
+                  Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      color: context.cFill,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.savings_outlined,
+                      size: 44,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    S.of(context).homePiggyNoAccounts,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      height: 24 / 17,
+                      fontWeight: FontWeight.w600,
+                      color: context.cInk,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    S.of(context).homePiggyNoAccountsSubtitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 20 / 14,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton.tonalIcon(
+                    onPressed: _createPiggybank,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(S.of(context).piggyTitleAdd),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -25,6 +25,9 @@ class FireflyTransactionTitleAutocomplete extends StatefulWidget {
     this.errorIconOnly = false,
     this.onChanged,
     this.suggestionLoader,
+    this.flat = false,
+    this.style,
+    this.textAlign = TextAlign.start,
   });
 
   final TextEditingController textController;
@@ -37,6 +40,12 @@ class FireflyTransactionTitleAutocomplete extends StatefulWidget {
   final bool errorIconOnly;
   final ValueChanged<String>? onChanged;
   final TransactionTitleSuggestionLoader? suggestionLoader;
+
+  /// 见 [AutoCompleteText.flat]：用于金额卡内的「交易名称」——
+  /// 它是可编辑的一句话，不该以输入框的形态和金额争主角。
+  final bool flat;
+  final TextStyle? style;
+  final TextAlign textAlign;
 
   @override
   State<FireflyTransactionTitleAutocomplete> createState() =>
@@ -89,6 +98,9 @@ class _FireflyTransactionTitleAutocompleteState
   Widget build(BuildContext context) => AutoCompleteText<String>(
     fieldKey: widget.fieldKey,
     disabled: widget.disabled,
+    flat: widget.flat,
+    style: widget.style,
+    textAlign: widget.textAlign,
     labelText: widget.labelText,
     labelIcon: widget.labelIcon,
     textController: widget.textController,

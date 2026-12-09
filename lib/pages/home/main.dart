@@ -16,7 +16,11 @@ import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
 import 'package:waterflyiii/pages/home.dart';
+import 'package:waterflyiii/design/tokens.dart';
+import 'package:waterflyiii/pages/budgets/addedit.dart';
+import 'package:waterflyiii/pages/create/form_scaffold.dart';
 import 'package:waterflyiii/pages/home/main/bill.dart';
+import 'package:waterflyiii/pages/transaction/dialogs/delete.dart';
 import 'package:waterflyiii/pages/home/main/budget.dart';
 import 'package:waterflyiii/pages/home/main/charts/category.dart';
 import 'package:waterflyiii/pages/home/main/charts/lastdays.dart';
@@ -602,6 +606,86 @@ class _HomeMainState extends State<HomeMain>
   @override
   bool get wantKeepAlive => true;
 
+  /// 新建预算：成功后重建一次，FutureBuilder 会重新拉限额列表。
+  /// 长按删除预算。仪表盘那张预算卡只按「限额」渲染，删预算时限额跟着失效。
+  Future<void> _deleteBudget(BudgetLimitRead limit, String name) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => DeletionConfirmDialog(
+        title: S.of(context).budgetTitleDelete,
+        message: S.of(context).budgetDeleteConfirm,
+        onConfirm: () => _deleteBudgetRequest(limit),
+      ),
+    );
+    if ((ok ?? false) && mounted) {
+      setState(() {});
+    }
+  }
+
+  /// 真正发 DELETE。对话框负责转圈，这里只回结果 + 弹错误。
+  Future<bool> _deleteBudgetRequest(BudgetLimitRead limit) async {
+    try {
+      final FireflyIii api = context.read<FireflyService>().api;
+      final Response<dynamic> resp = await api.v1BudgetsIdDelete(
+        id: limit.attributes.budgetId,
+      );
+      if (!resp.isSuccessful) {
+        log.severe("Delete budget failed: ${apiErrorText(resp)}");
+        _showError(apiErrorText(resp));
+        return false;
+      }
+      return true;
+    } catch (e, stackTrace) {
+      log.severe("Error while deleting budget", e, stackTrace);
+      _showError(exceptionText(e));
+      return false;
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _createBudget() async {
+    final NavigatorState nav = Navigator.of(context);
+    final bool? created = await nav.push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const BudgetAddEditPage()),
+    );
+    if ((created ?? false) && mounted) {
+      setState(() {});
+    }
+  }
+
+  /// 预算卡的空白态。原来直接返回 SizedBox.shrink()，用户连「预算」这块都看不见，
+  /// 自然也无从知道这里可以建。
+  Widget _buildBudgetEmpty(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 2, 12, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          S.of(context).budgetEmptySubtitle,
+          style: TextStyle(
+            fontSize: 13,
+            height: 18 / 13,
+            color: context.cInkSecondary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.tonalIcon(
+          onPressed: _createBudget,
+          icon: const Icon(Icons.add, size: 18),
+          label: Text(S.of(context).budgetTitleAdd),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -1051,28 +1135,43 @@ class _HomeMainState extends State<HomeMain>
                       ) {
                         if (snapshot.connectionState == .done &&
                             snapshot.hasData) {
-                          if (snapshot.data!.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
+                          final bool isEmpty = snapshot.data!.isEmpty;
                           return Card(
                             clipBehavior: .hardEdge,
                             margin: const .fromLTRB(4, 4, 4, 12),
                             child: Column(
                               crossAxisAlignment: .start,
                               children: <Widget>[
+                                // 标题行带一个「＋」：预算只能在网页端建的话，
+                                // 这张卡永远是只读的，连空状态都没法救。
                                 Padding(
-                                  padding: const .all(12),
-                                  child: Text(
-                                    S.of(context).homeMainBudgetTitle,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium,
+                                  padding: const .fromLTRB(12, 4, 4, 0),
+                                  child: Row(
+                                    children: <Widget>[
+                                      Expanded(
+                                        child: Text(
+                                          S.of(context).homeMainBudgetTitle,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.titleMedium,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(Icons.add),
+                                        tooltip: S.of(context).budgetTitleAdd,
+                                        onPressed: _createBudget,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                BudgetList(
-                                  budgetInfos: budgetInfos,
-                                  snapshot: snapshot,
-                                ),
+                                if (isEmpty)
+                                  _buildBudgetEmpty(context)
+                                else
+                                  BudgetList(
+                                    budgetInfos: budgetInfos,
+                                    snapshot: snapshot,
+                                    onDelete: _deleteBudget,
+                                  ),
                               ],
                             ),
                           );
@@ -1224,14 +1323,17 @@ class ChartCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Ink(
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                        ),
-                        child: SizedBox(
-                          height: height,
+                      // 图表区不再铺灰底：卡片本身是纯白，数据直接坐在卡片上。
+                      // 原实现用 surfaceContainerHighest 铺一整块灰，视觉上像另一张卡，
+                      // 与「卡片=内容区」的层级规则冲突。
+                      SizedBox(
+                        height: height,
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            left: 4,
+                            right: 8,
+                            bottom: 4,
+                          ),
                           child: onTap != null
                               // AbsorbPointer fixes SfChart invalidating the onTap feedback
                               ? AbsorbPointer(child: child())

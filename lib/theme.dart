@@ -42,33 +42,36 @@ class TransactionColors extends ThemeExtension<TransactionColors> {
 }
 
 extension ColorHelper on BuildContext {
+  Color _txFallback() => Theme.of(this).colorScheme.onSurface;
+
+  /// 主题扩展可能在某些自定义 Theme 下缺席（例如弹层自己建 Theme），
+  /// 这里一律回退到 ColorScheme —— 颜色取不到不该让整行 build 失败。
+  TransactionColors? get _txColors =>
+      Theme.of(this).extension<TransactionColors>();
+
   Color transactionColor(TransactionTypeProperty type) {
-    final TransactionColors theme = Theme.of(
-      this,
-    ).extension<TransactionColors>()!;
+    final TransactionColors? theme = _txColors;
     switch (type) {
       case TransactionTypeProperty.deposit:
-        return theme.positiveColor!;
+        return theme?.positiveColor ?? _txFallback();
       case TransactionTypeProperty.withdrawal:
-        return theme.negativeColor!;
+        return theme?.negativeColor ?? _txFallback();
       case TransactionTypeProperty.transfer:
-        return theme.transferColor!;
+        return theme?.transferColor ?? _txFallback();
       default:
-        return theme.neutralColor!;
+        return theme?.neutralColor ?? _txFallback();
     }
   }
 
   Color balanceColor(num amount) {
-    final TransactionColors theme = Theme.of(
-      this,
-    ).extension<TransactionColors>()!;
+    final TransactionColors? theme = _txColors;
 
     if (amount > 0) {
-      return theme.positiveColor!;
+      return theme?.positiveColor ?? _txFallback();
     } else if (amount < 0) {
-      return theme.negativeColor!;
+      return theme?.negativeColor ?? _txFallback();
     } else {
-      return theme.neutralColor!;
+      return theme?.neutralColor ?? _txFallback();
     }
   }
 }

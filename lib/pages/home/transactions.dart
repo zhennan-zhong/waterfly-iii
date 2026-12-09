@@ -12,8 +12,10 @@ import 'package:waterflyiii/auth.dart';
 import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
+import 'package:waterflyiii/design/tokens.dart';
 import 'package:waterflyiii/pages/home.dart';
 import 'package:waterflyiii/pages/home/transactions/filter.dart';
+import 'package:waterflyiii/pages/create/form_scaffold.dart';
 import 'package:waterflyiii/pages/transaction.dart';
 import 'package:waterflyiii/pages/transaction/dialogs/delete.dart';
 import 'package:waterflyiii/settings.dart';
@@ -357,15 +359,21 @@ class _HomeTransactionsState extends State<HomeTransactions>
         }
         _txSumUsed.add(item.id);
         for (TransactionSplit tx in item.attributes.transactions) {
+          // pcAmount can be an empty string (foreign currency transactions),
+          // which made double.parse() throw and silently emptied the list.
+          final double pcAmount =
+              double.tryParse(tx.pcAmount ?? "") ??
+              double.tryParse(tx.amount) ??
+              0.0;
           switch (tx.type) {
             case .deposit:
-              _txSum.deposits += double.parse(tx.pcAmount ?? tx.amount);
+              _txSum.deposits += pcAmount;
               break;
             case .withdrawal:
-              _txSum.withdrawals += double.parse(tx.pcAmount ?? tx.amount);
+              _txSum.withdrawals += pcAmount;
               break;
             case .transfer:
-              _txSum.transfers += double.parse(tx.pcAmount ?? tx.amount);
+              _txSum.transfers += pcAmount;
               break;
             case .openingBalance:
             case .reconciliation:
@@ -581,6 +589,8 @@ class _HomeTransactionsState extends State<HomeTransactions>
     String foreignText = "";
     String sourceName = "";
     String destinationName = "";
+    bool sourceNameSet = false;
+    bool destinationNameSet = false;
     List<String> tags = <String>[];
     late bool reconciled;
     for (TransactionSplit trans in transactions) {
@@ -602,7 +612,7 @@ class _HomeTransactionsState extends State<HomeTransactions>
       if (trans.tags?.isNotEmpty ?? false) {
         tags = trans.tags!;
       }
-      amount += double.parse(trans.amount);
+      amount += double.tryParse(trans.amount) ?? 0.0;
       if (trans.foreignAmount?.isNotEmpty ?? false) {
         final double foreignAmount = double.parse(trans.foreignAmount!);
         final String foreignSymbol =
@@ -622,14 +632,22 @@ class _HomeTransactionsState extends State<HomeTransactions>
           );
         }
       }
-      if (sourceName == "") {
-        sourceName = trans.sourceName!;
-      } else if (sourceName != trans.sourceName!) {
+      // Account names may be missing (e.g. opening balance or reconciliation
+      // transactions, or splits referencing a deleted account). Never assert
+      // on them: a null check here throws during build and the whole list
+      // below that row turns into the release-mode error placeholder.
+      final String transSourceName = trans.sourceName ?? "";
+      final String transDestinationName = trans.destinationName ?? "";
+      if (!sourceNameSet) {
+        sourceName = transSourceName;
+        sourceNameSet = true;
+      } else if (sourceName != transSourceName) {
         sourceName = S.of(context).generalMultiple;
       }
-      if (destinationName == "") {
-        destinationName = trans.destinationName!;
-      } else if (destinationName != trans.destinationName!) {
+      if (!destinationNameSet) {
+        destinationName = transDestinationName;
+        destinationNameSet = true;
+      } else if (destinationName != transDestinationName) {
         destinationName = S.of(context).generalMultiple;
       }
     }
@@ -684,19 +702,13 @@ class _HomeTransactionsState extends State<HomeTransactions>
     );
     subtitle.add(const TextSpan(text: "\n"));
     if (category.isNotEmpty) {
-      subtitle.add(
-        TextSpan(
-          text: category,
-          style: const TextStyle(fontStyle: .italic),
-        ),
-      );
+      // 分类不用斜体：中文字形被机械倾斜后笔画糊在一起，
+      // 而且「倾斜」和本设计用字重/灰度建立层级的方式不兼容。
+      subtitle.add(TextSpan(text: category));
     }
     if (notes.isNotEmpty) {
       subtitle.add(
-        TextSpan(
-          text: "\n$notes",
-          style: const TextStyle(fontStyle: .italic),
-        ),
+        TextSpan(text: "\n$notes"),
       );
     }
 
@@ -734,22 +746,24 @@ class _HomeTransactionsState extends State<HomeTransactions>
           decimalPlaces: _filters.account!.attributes.currencyDecimalPlaces,
         ),
       );
-      if (item.attributes.transactions.first.sourceBalanceAfter != null) {
-        balance =
-            double.tryParse(
-              item.attributes.transactions.first.destinationId ==
-                      _filters.account?.id
-                  ? item.attributes.transactions.first.destinationBalanceAfter!
-                  : item.attributes.transactions.first.sourceBalanceAfter!,
-            ) ??
-            0;
-        if (_filters.account!.attributes.type !=
-                ShortAccountTypeProperty.asset &&
-            balance != 0) {
-          balance *= -1;
-        }
-      } else {
-        balance = _runningBalancesByTransactionId[item.id] ?? 0;
+      // 只有「源账户余额」这一个字段有值还不够 —— 当这条交易的目标账户
+      // 正是当前查看的账户时，取的是 destinationBalanceAfter，而转账类交易
+      // 里它可能是 null（服务端未回填余额）。原来直接 `!` 强解，
+      // 整条列表项就会 build 失败、被 ErrorWidget 替换成一块红色提示。
+      final TransactionSplit? firstTx = transactions.isEmpty
+          ? null
+          : transactions.first;
+      final String? afterBalance =
+          firstTx?.destinationId == _filters.account?.id
+          ? firstTx?.destinationBalanceAfter
+          : firstTx?.sourceBalanceAfter;
+      balance =
+          double.tryParse(afterBalance ?? "") ??
+          _runningBalancesByTransactionId[item.id] ??
+          0;
+      if (balance != 0 &&
+          _filters.account!.attributes.type != ShortAccountTypeProperty.asset) {
+        balance *= -1;
       }
     }
 
@@ -758,8 +772,10 @@ class _HomeTransactionsState extends State<HomeTransactions>
           TransactionPage(transaction: item),
       openColor: Theme.of(context).cardColor,
       closedColor: Theme.of(context).cardColor,
-      closedShape: const RoundedRectangleBorder(
-        borderRadius: .only(topLeft: .circular(16), bottomLeft: .circular(16)),
+      // 四角统一：原来只有左侧圆角、右侧直角，行与行之间的缝隙里
+      // 会露出一道「台阶」，看起来像卡片被切了一刀。
+      closedShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.rCard),
       ),
       closedElevation: 0,
       closedBuilder: (BuildContext context, Function openContainer) =>
@@ -815,13 +831,46 @@ class _HomeTransactionsState extends State<HomeTransactions>
                       final bool? ok = await showDialog<bool>(
                         context: context,
                         builder: (BuildContext context) =>
-                            const DeletionConfirmDialog(),
+                            DeletionConfirmDialog(
+                              onConfirm: () async {
+                                // 删除期间对话框自己转圈，这里只负责发请求和报错。
+                                try {
+                                  final Response<dynamic> resp = await api
+                                      .v1TransactionsIdDelete(id: item.id);
+                                  if (!resp.isSuccessful) {
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                apiErrorText(resp),
+                                              ),
+                                              behavior:
+                                                  SnackBarBehavior.floating,
+                                            ),
+                                          );
+                                    }
+                                    return false;
+                                  }
+                                  return true;
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(exceptionText(e)),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  }
+                                  return false;
+                                }
+                              },
+                            ),
                       );
                       if (!(ok ?? false)) {
                         return;
                       }
 
-                      await api.v1TransactionsIdDelete(id: item.id);
                       _rowsWithDate.clear();
                       _lastDate = null;
                       _txSum = TransactionSum();
@@ -1013,11 +1062,8 @@ class _HomeTransactionsState extends State<HomeTransactions>
                 ],
               ),
               isThreeLine: true,
-              shape: const RoundedRectangleBorder(
-                borderRadius: .only(
-                  topLeft: .circular(16),
-                  bottomLeft: .circular(16),
-                ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(context.rCard),
               ),
             ),
           ),
@@ -1074,10 +1120,16 @@ class _HomeTransactionsState extends State<HomeTransactions>
         crossAxisAlignment: .start,
         children: <Widget>[
           Padding(
-            padding: const .fromLTRB(16, 16, 0, 8),
+            padding: const .fromLTRB(16, 16, 0, 6),
             child: Text(
               DateFormat.yMMMMEEEEd().format(date),
-              style: Theme.of(context).textTheme.labelLarge,
+              style: TextStyle(
+                fontSize: 13,
+                height: 18 / 13,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           transactionWidget,

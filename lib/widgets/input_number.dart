@@ -1,6 +1,7 @@
 import 'package:expressions/expressions.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:waterflyiii/design/tokens.dart';
 
 class NumberInput extends StatelessWidget {
   const NumberInput({
@@ -16,6 +17,9 @@ class NumberInput extends StatelessWidget {
     this.decimals = 0,
     this.disabled = false,
     this.style,
+    this.flat = false,
+    this.textAlign,
+    this.hintStyle,
   });
 
   final TextEditingController controller;
@@ -29,6 +33,11 @@ class NumberInput extends StatelessWidget {
   final int decimals;
   final bool disabled;
   final TextStyle? style;
+
+  /// 无边框模式：金额作为页面主角时使用，只留数字本身。
+  final bool flat;
+  final TextAlign? textAlign;
+  final TextStyle? hintStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -110,15 +119,28 @@ class NumberInput extends StatelessWidget {
             return newValue;
           }),
         ],
-        decoration: InputDecoration(
-          label: (label != null) ? Text(label!) : null,
-          hintText: hintText,
-          errorText: error,
-          icon: icon,
-          border: const OutlineInputBorder(),
-          prefixText: prefixText,
-          filled: disabled,
-        ),
+        textAlign: textAlign ?? TextAlign.start,
+        decoration: flat
+            ? InputDecoration(
+                label: (label != null) ? Text(label!) : null,
+                hintText: hintText,
+                hintStyle: hintStyle,
+                errorText: error,
+                border: InputBorder.none,
+                prefixText: prefixText,
+                filled: false,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              )
+            : context
+                  .fieldDecoration(
+                    label: label,
+                    hint: hintText,
+                    errorText: error,
+                    icon: icon,
+                    enabled: !disabled,
+                  )
+                  .copyWith(hintStyle: hintStyle, prefixText: prefixText),
         style: disabled
             ? style?.copyWith(color: Theme.of(context).disabledColor)
             : style,

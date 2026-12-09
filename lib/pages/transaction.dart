@@ -10,10 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:waterflyiii/animations.dart';
 import 'package:waterflyiii/auth.dart';
+import 'package:waterflyiii/design/tokens.dart';
 import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
 import 'package:waterflyiii/layout.dart';
+import 'package:waterflyiii/pages/create/form_scaffold.dart';
 import 'package:waterflyiii/notificationlistener.dart';
 import 'package:waterflyiii/notifications/application/processing/prompted_transaction_resource_hydrator.dart';
 import 'package:waterflyiii/notifications/application/processing/notification_transaction_intent_adapter.dart';
@@ -30,7 +32,6 @@ import 'package:waterflyiii/pages/transaction/state.dart';
 import 'package:waterflyiii/pages/transaction/tags.dart';
 import 'package:waterflyiii/settings.dart';
 import 'package:waterflyiii/stock.dart';
-import 'package:waterflyiii/theme.dart';
 import 'package:waterflyiii/timezonehandler.dart';
 import 'package:waterflyiii/widgets/autocompletetext.dart';
 
@@ -68,13 +69,12 @@ class TransactionPage extends StatefulWidget {
 }
 
 class _TransactionPageState extends State<TransactionPage>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   final Logger log = Logger("Pages.Transaction.Page");
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TransactionState _tx;
 
-  bool _txTypeChipExtended = false;
   late TransactionTypeProperty _lastTXType;
   late TimeZoneHandler _tzHandler;
 
@@ -93,6 +93,8 @@ class _TransactionPageState extends State<TransactionPage>
   @override
   void initState() {
     super.initState();
+
+    WidgetsBinding.instance.addObserver(this);
 
     _tzHandler = context.read<FireflyService>().tzHandler;
     // opening an existing transaction, extract information
@@ -233,6 +235,7 @@ class _TransactionPageState extends State<TransactionPage>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _commonSourceTC.dispose();
     _commonSourceFN.dispose();
     _commonDestinationTC.dispose();
@@ -244,6 +247,35 @@ class _TransactionPageState extends State<TransactionPage>
     }
 
     super.dispose();
+  }
+
+  // Opening the notification shade (or any other overlay) takes window focus
+  // away from the app, which drops the text field's focus and closes the
+  // keyboard. Remember the focused field and restore it afterwards so typing
+  // can continue right away (issue #764).
+  FocusNode? _focusBeforeInterruption;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final FocusNode? node = _focusBeforeInterruption;
+      _focusBeforeInterruption = null;
+      if (node == null || node.context == null) return;
+      // Focus can be dropped just before or just after the resume callback,
+      // so re-check once the current frame has been built.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || node.context == null || node.hasFocus) return;
+        final FocusNode? current = FocusManager.instance.primaryFocus;
+        if (current != null && current != node && current.hasFocus) return;
+        node.requestFocus();
+      });
+      return;
+    }
+
+    final FocusNode? focused = FocusManager.instance.primaryFocus;
+    if (focused != null && focused.hasFocus && focused.context != null) {
+      _focusBeforeInterruption = focused;
+    }
   }
 
   void Function(AnimationStatus) deleteCardAnimated(int i) {
@@ -508,7 +540,6 @@ class _TransactionPageState extends State<TransactionPage>
 
     final List<Widget> childs = <Widget>[];
     const Widget hDivider = SizedBox(height: 16);
-    const Widget vDivider = SizedBox(width: 16);
 
     CancelableOperation<Response<AutocompleteAccountArray>>? fetchOpSource;
     CancelableOperation<Response<AutocompleteAccountArray>>? fetchOpDestination;
@@ -525,166 +556,150 @@ class _TransactionPageState extends State<TransactionPage>
     );
     childs.add(hDivider);
 
-    // Source Account, Destination Account & floating type element
+    // 账户区：源 / 目标。
+    // 两张字段收进同一张卡、各占一行，与下方「明细组」同为行形态 ——
+    // 原先是「金额卡 → 两张裸填充框 → 明细卡」，页面上同时出现卡片、裸框、
+    // 行三种层级，读起来没有结构。顺带 2×64+16=144dp 收到 2×52=104dp。
     childs.add(
-      Stack(
-        children: <Widget>[
-          const SizedBox(height: 64 + 16 + 64), // Padding for Stack
-          Row(
-            children: <Widget>[
-              const Icon(Icons.logout),
-              vDivider,
-              Expanded(
-                child: AutoCompleteText<AutocompleteAccount>(
-                  labelText: S.of(context).generalSourceAccount,
-                  textController: _commonSourceTC,
-                  focusNode: _commonSourceFN,
-                  errorIconOnly: true,
-                  onChanged: (String val) {
-                    _tx.setSourceAccount(val);
-                  },
-                  onSelected: (AutocompleteAccount option) {
-                    _tx.selectSourceAccount(option);
-                  },
-                  displayStringForOption: (AutocompleteAccount option) =>
-                      option.name,
-                  optionsBuilder: (TextEditingValue textEditingValue) async {
-                    try {
-                      unawaited(fetchOpSource?.cancel());
+      Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _accountRow(
+              context,
+              icon: Icons.logout,
+              child: AutoCompleteText<AutocompleteAccount>(
+                flat: true,
+                labelText: S.of(context).generalSourceAccount,
+                labelIcon: Icons.logout,
+                textController: _commonSourceTC,
+                focusNode: _commonSourceFN,
+                errorIconOnly: true,
+                onChanged: (String val) {
+                  _tx.setSourceAccount(val);
+                },
+                onSelected: (AutocompleteAccount option) {
+                  _tx.selectSourceAccount(option);
+                },
+                displayStringForOption: (AutocompleteAccount option) =>
+                    option.name,
+                optionsBuilder: (TextEditingValue textEditingValue) async {
+                  try {
+                    unawaited(fetchOpSource?.cancel());
 
-                      final FireflyIii api = context.read<FireflyService>().api;
-                      fetchOpSource =
-                          CancelableOperation<
-                            Response<AutocompleteAccountArray>
-                          >.fromFuture(
-                            api.v1AutocompleteAccountsGet(
-                              query: textEditingValue.text,
-                              types: _tx.destinationAccountType
-                                  .allowedOpposingTypes(false),
-                            ),
-                          );
-                      final Response<AutocompleteAccountArray>? response =
-                          await fetchOpSource?.valueOrCancellation();
-                      if (response == null) {
-                        // Cancelled
-                        return const Iterable<AutocompleteAccount>.empty();
-                      }
-                      apiThrowErrorIfEmpty(response, mounted ? context : null);
-
-                      return response.body!;
-                    } catch (e, stackTrace) {
-                      log.severe(
-                        "Error while fetching autocomplete from API",
-                        e,
-                        stackTrace,
-                      );
+                    final FireflyIii api = context.read<FireflyService>().api;
+                    fetchOpSource =
+                        CancelableOperation<
+                          Response<AutocompleteAccountArray>
+                        >.fromFuture(
+                          api.v1AutocompleteAccountsGet(
+                            query: textEditingValue.text,
+                            types: _tx.destinationAccountType
+                                .allowedOpposingTypes(false),
+                          ),
+                        );
+                    final Response<AutocompleteAccountArray>? response =
+                        await fetchOpSource?.valueOrCancellation();
+                    if (response == null) {
+                      // Cancelled
                       return const Iterable<AutocompleteAccount>.empty();
                     }
-                  },
-                  disabled:
-                      _savingInProgress ||
-                      (_tx.reconciled && _tx.initiallyReconciled) ||
-                      _commonSourceTC.text ==
-                          "<${S.of(context).generalMultiple}>",
-                ),
-              ),
-            ],
-          ),
-          // Destination account
-          Positioned.fill(
-            top: 64 + 16,
-            child: Row(
-              children: <Widget>[
-                const Icon(Icons.login),
-                vDivider,
-                Expanded(
-                  child: AutoCompleteText<AutocompleteAccount>(
-                    labelText: S.of(context).generalDestinationAccount,
-                    textController: _commonDestinationTC,
-                    focusNode: _commonDestinationFN,
-                    onChanged: (String val) {
-                      _tx.setDestinationAccount(val);
-                    },
-                    errorIconOnly: true,
-                    displayStringForOption: (AutocompleteAccount option) =>
-                        option.name,
-                    onSelected: (AutocompleteAccount option) {
-                      _tx.selectDestinationAccount(option);
-                    },
-                    optionsBuilder: (TextEditingValue textEditingValue) async {
-                      try {
-                        unawaited(fetchOpDestination?.cancel());
+                    apiThrowErrorIfEmpty(response, mounted ? context : null);
 
-                        final FireflyIii api = context
-                            .read<FireflyService>()
-                            .api;
-                        fetchOpDestination =
-                            CancelableOperation<
-                              Response<AutocompleteAccountArray>
-                            >.fromFuture(
-                              api.v1AutocompleteAccountsGet(
-                                query: textEditingValue.text,
-                                types: _tx.sourceAccountType
-                                    .allowedOpposingTypes(true),
-                              ),
-                            );
-                        final Response<AutocompleteAccountArray>? response =
-                            await fetchOpDestination?.valueOrCancellation();
-                        if (response == null) {
-                          // Cancelled
-                          return const Iterable<AutocompleteAccount>.empty();
-                        }
-                        apiThrowErrorIfEmpty(
-                          response,
-                          mounted ? context : null,
-                        );
-
-                        return response.body!;
-                      } catch (e, stackTrace) {
-                        log.severe(
-                          "Error while fetching autocomplete from API",
-                          e,
-                          stackTrace,
-                        );
-                        return const Iterable<AutocompleteAccount>.empty();
-                      }
-                    },
-                    disabled:
-                        _savingInProgress ||
-                        (_tx.reconciled && _tx.initiallyReconciled) ||
-                        _commonDestinationTC.text ==
-                            "<${S.of(context).generalMultiple}>",
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            top: (64 + 16 + 4) / 2,
-            right: 15,
-            child: FloatingActionButton.extended(
-              extendedIconLabelSpacing: _txTypeChipExtended ? 10 : 0,
-              extendedPadding: _txTypeChipExtended ? null : const .all(16),
-              onPressed: null,
-              label: AnimatedSize(
-                duration: animDurationEmphasized,
-                curve: animCurveEmphasized,
-                child: _txTypeChipExtended
-                    ? Text(_tx.type.friendlyName(context))
-                    : const SizedBox(),
+                    return response.body!;
+                  } catch (e, stackTrace) {
+                    log.severe(
+                      "Error while fetching autocomplete from API",
+                      e,
+                      stackTrace,
+                    );
+                    return const Iterable<AutocompleteAccount>.empty();
+                  }
+                },
+                disabled:
+                    _savingInProgress ||
+                    (_tx.reconciled && _tx.initiallyReconciled) ||
+                    _commonSourceTC.text == "<${S.of(context).generalMultiple}>",
               ),
-              icon: Icon(_tx.type.verticalIcon),
-              backgroundColor: _savingInProgress
-                  ? Theme.of(context).colorScheme.surfaceContainerHighest
-                  : context.transactionColor(_tx.type),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.only(left: 48),
+              child: Container(height: 1, color: context.cHairline),
+            ),
+            _accountRow(
+              context,
+              icon: Icons.login,
+              child: AutoCompleteText<AutocompleteAccount>(
+                flat: true,
+                labelText: S.of(context).generalDestinationAccount,
+                labelIcon: Icons.login,
+                textController: _commonDestinationTC,
+                focusNode: _commonDestinationFN,
+                onChanged: (String val) {
+                  _tx.setDestinationAccount(val);
+                },
+                errorIconOnly: true,
+                displayStringForOption: (AutocompleteAccount option) =>
+                    option.name,
+                onSelected: (AutocompleteAccount option) {
+                  _tx.selectDestinationAccount(option);
+                },
+                optionsBuilder: (TextEditingValue textEditingValue) async {
+                  try {
+                    unawaited(fetchOpDestination?.cancel());
+
+                    final FireflyIii api = context.read<FireflyService>().api;
+                    fetchOpDestination =
+                        CancelableOperation<
+                          Response<AutocompleteAccountArray>
+                        >.fromFuture(
+                          api.v1AutocompleteAccountsGet(
+                            query: textEditingValue.text,
+                            types: _tx.sourceAccountType.allowedOpposingTypes(
+                              true,
+                            ),
+                          ),
+                        );
+                    final Response<AutocompleteAccountArray>? response =
+                        await fetchOpDestination?.valueOrCancellation();
+                    if (response == null) {
+                      // Cancelled
+                      return const Iterable<AutocompleteAccount>.empty();
+                    }
+                    apiThrowErrorIfEmpty(response, mounted ? context : null);
+
+                    return response.body!;
+                  } catch (e, stackTrace) {
+                    log.severe(
+                      "Error while fetching autocomplete from API",
+                      e,
+                      stackTrace,
+                    );
+                    return const Iterable<AutocompleteAccount>.empty();
+                  }
+                },
+                disabled:
+                    _savingInProgress ||
+                    (_tx.reconciled && _tx.initiallyReconciled) ||
+                    _commonDestinationTC.text ==
+                        "<${S.of(context).generalMultiple}>",
+              ),
+            ),
+          ],
+        ),
       ),
     );
+
+    // 卡片之间统一 16dp：原来「金额卡 → 账户卡」是 16，
+    // 「账户卡 → 明细卡」却是 0（两张卡直接贴边），同一列出现两种节奏。
     childs.add(hDivider);
+
     // Cards with (Split Title), Category, (Split Amount), Tags, Notes
     for (int i = 0; i < _tx.splits.length; i++) {
+      if (i > 0) {
+        childs.add(hDivider);
+      }
       childs.add(
         SizeTransition(
           sizeFactor: _cardsAnimation[i],
@@ -694,15 +709,28 @@ class _TransactionPageState extends State<TransactionPage>
       );
     }
     childs.add(hDivider);
+    // 拆分交易：从底部大蓝按钮降级为列表末行的文字入口。
+    // 它是动作而不是字段，混进卡片里会被读成又一项属性；做成整行可点即可。
     childs.add(
-      FilledButton.icon(
-        onPressed: _savingInProgress
-            ? null
-            : () => _tx.reconciled && _tx.initiallyReconciled
-                  ? null
-                  : splitTransactionAdd(),
-        label: Text(S.of(context).transactionSplitAdd),
-        icon: const Icon(Icons.call_split),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: _savingInProgress
+              ? null
+              : () => _tx.reconciled && _tx.initiallyReconciled
+                    ? null
+                    : splitTransactionAdd(),
+          icon: const Icon(Icons.call_split, size: 18),
+          label: Text(S.of(context).transactionSplitAdd),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            foregroundColor: Theme.of(context).colorScheme.primary,
+            textStyle: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
 
@@ -729,17 +757,10 @@ class _TransactionPageState extends State<TransactionPage>
   }
 
   Future<void> handleTXTypeChange() async {
-    if (_tx.type != .swaggerGeneratedUnknown) {
-      setState(() {
-        _txTypeChipExtended = true;
-      });
-      unawaited(
-        Future<void>.delayed(animDurationEmphasized * 3, () {
-          setState(() {
-            _txTypeChipExtended = false;
-          });
-        }),
-      );
+    // 类型徽章现在常驻在头部卡片左上角，不再需要「短暂展开」的动画状态，
+    // 这里只负责让页面按新类型重绘一次。
+    if (mounted) {
+      setState(() {});
     }
   }
 
@@ -914,6 +935,27 @@ class _TransactionPageState extends State<TransactionPage>
     throw _NotificationAccountResolutionException(unavailableMessage);
   }
 
+  /// 账户行：左图标 20 + 内容，行高与「明细组」完全一致。
+  Widget _accountRow(
+    BuildContext context, {
+    required IconData icon,
+    required Widget child,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Row(
+          children: <Widget>[
+            Icon(icon, size: 20, color: context.cInkTertiary),
+            const SizedBox(width: 12),
+            Expanded(child: child),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSplitWidget(BuildContext context, int i) {
     return TransactionSplitCard(
       index: i,
@@ -943,15 +985,41 @@ class TransactionDeleteButton extends StatelessWidget {
               final NavigatorState nav = Navigator.of(context);
               final bool? ok = await showDialog<bool>(
                 context: context,
-                builder: (BuildContext context) =>
-                    const DeletionConfirmDialog(),
+                builder: (BuildContext context) => DeletionConfirmDialog(
+                  // 对话框负责转圈，删完才关；失败不退出编辑页。
+                  onConfirm: () async {
+                    try {
+                      final Response<dynamic> resp = await api
+                          .v1TransactionsIdDelete(id: transactionId);
+                      if (!resp.isSuccessful) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(apiErrorText(resp)),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
+                        return false;
+                      }
+                      return true;
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(exceptionText(e)),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                      return false;
+                    }
+                  },
+                ),
               );
-              if (!(ok ?? false)) {
-                return;
+              if (ok ?? false) {
+                nav.pop(true);
               }
-
-              await api.v1TransactionsIdDelete(id: transactionId);
-              nav.pop(true);
             },
     );
   }
@@ -967,22 +1035,25 @@ class TransactionNote extends StatelessWidget {
     final Logger log = Logger("Pages.Transaction.Note");
 
     log.finest(() => "build()");
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: TextFormField(
-            enabled: !_savingInProgress,
-            controller: textController,
-            maxLines: null,
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
-              labelText: S.of(context).transactionFormLabelNotes,
-              icon: const Icon(Icons.description),
-              filled: _savingInProgress,
-            ),
-          ),
-        ),
-      ],
+    // 备注不再是独立填充框：它已经是「明细组」里的一行，
+    // 由外层行提供图标与分隔线，这里只负责一段可换行的正文。
+    return TextFormField(
+      enabled: !_savingInProgress,
+      controller: textController,
+      maxLines: null,
+      minLines: 1,
+      style: context.rowValueStyle(),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        hintText: S.of(context).transactionFormLabelNotes,
+        hintStyle: context.rowValueStyle(color: context.cInkDisabled),
+      ),
     );
   }
 }
@@ -1004,15 +1075,13 @@ class TransactionCategory extends StatelessWidget {
     CancelableOperation<Response<AutocompleteCategoryArray>>? fetchOp;
 
     log.finest(() => "build()");
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: AutoCompleteText<String>(
-            disabled: _savingInProgress,
-            labelText: S.of(context).generalCategory,
-            labelIcon: Icons.assignment,
-            textController: textController,
-            focusNode: focusNode,
+    return AutoCompleteText<String>(
+      flat: true,
+      disabled: _savingInProgress,
+      labelText: S.of(context).generalCategory,
+      labelIcon: Icons.assignment,
+      textController: textController,
+      focusNode: focusNode,
             optionsBuilder: (TextEditingValue textEditingValue) async {
               try {
                 unawaited(fetchOp?.cancel());
@@ -1047,9 +1116,6 @@ class TransactionCategory extends StatelessWidget {
                 return const Iterable<String>.empty();
               }
             },
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1120,15 +1186,13 @@ class _TransactionBudgetState extends State<TransactionBudget> {
     CancelableOperation<Response<AutocompleteBudgetArray>>? fetchOp;
 
     log.finest(() => "build()");
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: AutoCompleteText<AutocompleteBudget>(
-            disabled: _savingInProgress,
-            labelText: S.of(context).generalBudget,
-            labelIcon: Icons.payments,
-            textController: widget.textController,
-            focusNode: widget.focusNode,
+    return AutoCompleteText<AutocompleteBudget>(
+      flat: true,
+      disabled: _savingInProgress,
+      labelText: S.of(context).generalBudget,
+      labelIcon: Icons.payments,
+      textController: widget.textController,
+      focusNode: widget.focusNode,
             errorText: _budgetId == null
                 ? S.of(context).transactionErrorInvalidBudget
                 : null,
@@ -1170,9 +1234,6 @@ class _TransactionBudgetState extends State<TransactionBudget> {
                 return const Iterable<AutocompleteBudget>.empty();
               }
             },
-          ),
-        ),
-      ],
     );
   }
 }

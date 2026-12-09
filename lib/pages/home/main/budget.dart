@@ -12,10 +12,15 @@ class BudgetList extends StatelessWidget {
     super.key,
     required this.budgetInfos,
     required this.snapshot,
+    this.onDelete,
   });
 
   final Map<String, BudgetProperties> budgetInfos;
   final AsyncSnapshot<List<BudgetLimitRead>> snapshot;
+
+  /// 长按删除。预算卡里每条预算没有自己的按钮位，长按是最省空间的入口，
+  /// 也和交易列表的长按菜单同一个手势。
+  final void Function(BudgetLimitRead limit, String name)? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -191,30 +196,37 @@ class BudgetList extends StatelessWidget {
                 ),
               );
               widgets.add(
-                LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) =>
-                      Stack(
-                        children: <Widget>[
-                          // Row + ProgressIndicator + Bottom Padding
-                          const SizedBox(height: 20 + 4 + 4),
-                          ...stackWidgets,
-                          Positioned(
-                            left: constraints.biggest.width * passedDays,
-                            top: 16,
-                            bottom: 0,
-                            width: 3,
-                            child: Container(
-                              color: (spent / available > passedDays)
-                                  ? Theme.of(context)
-                                        .extension<TransactionColors>()!
-                                        .negativeColor
-                                  : Theme.of(context)
-                                        .extension<TransactionColors>()!
-                                        .transferColor,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onLongPress: onDelete == null
+                      ? null
+                      : () => onDelete!(budget, budgetInfo.name),
+                  child: LayoutBuilder(
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) =>
+                            Stack(
+                              children: <Widget>[
+                                // Row + ProgressIndicator + Bottom Padding
+                                const SizedBox(height: 20 + 4 + 4),
+                                ...stackWidgets,
+                                Positioned(
+                                  left: constraints.biggest.width * passedDays,
+                                  top: 16,
+                                  bottom: 0,
+                                  width: 3,
+                                  child: Container(
+                                    color: (spent / available > passedDays)
+                                        ? Theme.of(context)
+                                              .extension<TransactionColors>()!
+                                              .negativeColor
+                                        : Theme.of(context)
+                                              .extension<TransactionColors>()!
+                                              .transferColor,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
+                  ),
                 ),
               );
             }

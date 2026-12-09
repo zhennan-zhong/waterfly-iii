@@ -11,11 +11,17 @@ class AttachmentButton extends StatefulWidget {
   final Future<void> Function() onPressed;
   final bool saving;
 
+  /// 金额卡右上角用的是「行内图标」形态：无实底、无圆形底，
+  /// 只保留一个小回形针 + 数量角标。原来的实心主色圆点
+  /// 和 44sp 的金额同处一屏，抢眼程度超过了页面主角。
+  final bool plain;
+
   const AttachmentButton({
     super.key,
     required this.attachments,
     required this.onPressed,
     this.saving = false,
+    this.plain = false,
   });
 
   @override
@@ -65,6 +71,11 @@ class _AttachmentButtonState extends State<AttachmentButton> {
       ),
       child: MaterialIconButton(
         icon: Icons.attach_file,
+        iconSize: widget.plain ? 20 : 24,
+        foregroundColor: widget.plain
+            ? Theme.of(context).colorScheme.onSurfaceVariant
+            : null,
+        backgroundColor: widget.plain ? Colors.transparent : null,
         tooltip: S.of(context).transactionAttachments,
         onPressed: widget.saving ? null : widget.onPressed,
       ),

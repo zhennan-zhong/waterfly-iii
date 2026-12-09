@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/scheduler.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:waterflyiii/design/tokens.dart';
 import 'package:waterflyiii/widgets/erroricon.dart';
 
 final Logger log = Logger("Widgets.AutoCompleteText");
@@ -24,6 +25,8 @@ class AutoCompleteText<T extends Object> extends StatefulWidget {
     this.errorText,
     this.errorIconOnly = false,
     this.optionsViewOffset = Offset.zero,
+    this.flat = false,
+    this.textAlign = TextAlign.start,
   });
 
   final TextEditingController textController;
@@ -40,6 +43,13 @@ class AutoCompleteText<T extends Object> extends StatefulWidget {
   final String? errorText;
   final bool errorIconOnly;
   final Offset optionsViewOffset;
+
+  /// 行内模式：不加填充底、不加描边、不浮动标签，值直接以正文样式落在行上，
+  /// 空值时把 [labelText] 当作占位文字。用于「明细组」这类已经处于卡片内部、
+  /// 由外层行提供图标与分隔线的字段 —— 卡里再套一层灰框会形成「框套框」。
+  final bool flat;
+
+  final TextAlign textAlign;
 
   static String defaultStringForOption(dynamic option) {
     return option.toString();
@@ -71,9 +81,31 @@ class _AutoCompleteTextState<T extends Object>
     }
   }
 
+  /// 行尾只允许一个图标：有校验错误时优先显示错误，否则有值才显示清除。
+  Widget? _buildSuffix(
+    BuildContext context,
+    TextEditingController controller,
+    FocusNode focusNode,
+  ) {
+    if (widget.errorText != null && widget.errorIconOnly) {
+      return const ErrorIcon(true);
+    }
+    if (controller.text.isEmpty) {
+      return null;
+    }
+    return IconButton(
+      visualDensity: .compact,
+      tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+      onPressed: () => setState(() {
+        controller.clear();
+        focusNode.requestFocus();
+      }),
+      icon: const Icon(Icons.clear, size: 18),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    log.finest(() => "build(labelText: ${widget.labelText})");
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) =>
           RawAutocomplete<T>(
@@ -101,29 +133,68 @@ class _AutoCompleteTextState<T extends Object>
                   },
                   readOnly: widget.disabled,
                   enabled: !widget.disabled,
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
-                    labelText: widget.labelText,
-                    icon: (widget.labelIcon != null)
-                        ? Icon(widget.labelIcon)
-                        : null,
-                    filled: widget.disabled,
-                    suffixIcon: widget.errorText != null && widget.errorIconOnly
-                        ? const ErrorIcon(true)
-                        : textEditingController.text.isNotEmpty
-                        ? IconButton(
-                            onPressed: () => setState(() {
-                              textEditingController.clear();
-                              focusNode.requestFocus();
-                            }),
-                            icon: const Icon(Icons.clear),
-                          )
-                        : null,
-                    errorText: widget.errorText,
-                    errorStyle: widget.errorIconOnly
-                        ? const TextStyle(fontSize: 0)
-                        : null,
-                  ),
+                  decoration: widget.flat
+                      // 行内模式：值就是一行正文，空时用占位文字，聚焦时也不描边。
+                      ? InputDecoration(
+                          isDense: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                          ),
+                          hintText: widget.labelText,
+                          hintStyle:
+                              (widget.style ??
+                                      TextStyle(
+                                        fontSize: 15,
+                                        height: 22 / 15,
+                                        fontWeight: FontWeight.w400,
+                                        color: context.cInk,
+                                      ))
+                                  .copyWith(color: context.cInkDisabled),
+                          suffixIcon: _buildSuffix(context, textEditingController, focusNode),
+                          errorText: widget.errorText,
+                          errorStyle: widget.errorIconOnly
+                              ? const TextStyle(fontSize: 0)
+                              : null,
+                        )
+                      : InputDecoration(
+                          // 设计稿：选择类字段不用描边输入框，改用浅填充 + 12 圆角，
+                          // 靠“有值/占位”与右侧图标区分状态，避免整页都是框。
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(context.rControl),
+                            borderSide: BorderSide.none,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(context.rControl),
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(context.rControl),
+                            borderSide: BorderSide(
+                              color: context.cPrimary,
+                              width: 1.5,
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: context.cFill,
+                          labelText: widget.labelText,
+                          icon: (widget.labelIcon != null)
+                              ? Icon(widget.labelIcon)
+                              : null,
+                          suffixIcon: _buildSuffix(
+                            context,
+                            textEditingController,
+                            focusNode,
+                          ),
+                          errorText: widget.errorText,
+                          errorStyle: widget.errorIconOnly
+                              ? const TextStyle(fontSize: 0)
+                              : null,
+                        ),
                   enableSuggestions: true,
                   style: widget.disabled
                       ? widget.style?.copyWith(
@@ -138,6 +209,7 @@ class _AutoCompleteTextState<T extends Object>
                     }
                     Actions.invoke(ctx, const DismissIntent());
                   },
+                  textAlign: widget.textAlign,
                   textCapitalization: .sentences,
                 ),
             optionsViewBuilder:
