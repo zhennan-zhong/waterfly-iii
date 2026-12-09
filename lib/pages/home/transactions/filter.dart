@@ -652,10 +652,9 @@ class _TagMultiSelectState extends State<_TagMultiSelect> {
   @override
   Widget build(BuildContext context) {
     final List<String> selected = widget.selected.tags;
-    final bool any = selected.isNotEmpty;
-    final String summary = any
-        ? selected.join("、")
-        : S.of(context).homeTransactionsDialogFilterTagsAll;
+    final String summary = selected.isEmpty
+        ? S.of(context).homeTransactionsDialogFilterTagsAll
+        : selected.join("、");
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) => MenuAnchor(
@@ -698,24 +697,43 @@ class _TagMultiSelectState extends State<_TagMultiSelect> {
                       ? controller.close()
                       : controller.open(),
                   borderRadius: BorderRadius.circular(context.rControl),
-                  child: InputDecorator(
-                    decoration: context.fieldDecoration(
-                      label: S.of(context).transactionFormLabelTags,
-                      icon: const Icon(Icons.bookmark_outline),
-                    ),
-                    child: Row(
+                  // 手搓成和 DropdownMenu 一样的排版：小标签在上一行、图标与
+                  // 取值同一行、无底色。之前套了 fieldDecoration，是灰底 + 标签
+                  // 压在框内，和上面的下拉框完全不是一套。
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Expanded(
+                        Padding(
+                          // 48 = 左边距 12 + 图标 24 + 间距 12，跟下面取值的起点对齐
+                          padding: const EdgeInsets.only(left: 48, bottom: 2),
                           child: Text(
-                            summary,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.rowValueStyle(
-                              color: any ? context.cInk : context.cInkDisabled,
-                            ),
+                            S.of(context).transactionFormLabelTags,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: context.cInkSecondary),
                           ),
                         ),
-                        const Icon(Icons.arrow_drop_down),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 12),
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.bookmark_outline),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  summary,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.rowValueStyle(),
+                                ),
+                              ),
+                              const Icon(Icons.arrow_drop_down),
+                              const SizedBox(width: 8),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
