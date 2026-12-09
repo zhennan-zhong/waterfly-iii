@@ -85,6 +85,111 @@
     "@billsErrorLoading": {
         "description": "Generic error message when subscriptions can't be loaded (shouldn't occur)"
     },
+    "billsEmptyTitle": "还没有账单",
+    "@billsEmptyTitle": {
+        "description": "Empty state title on the bills page, shown when the user has not created any bill yet"
+    },
+    "billsEmptySubtitle": "账单用来跟踪周期性支出，比如房租、订阅。",
+    "@billsEmptySubtitle": {
+        "description": "Empty state subtitle on the bills page, telling the user where bills can be created"
+    },
+    "budgetTitleAdd": "新建预算",
+    "@budgetTitleAdd": {
+        "description": "Title of the create-budget screen"
+    },
+    "piggyTitleAdd": "新建存钱罐",
+    "@piggyTitleAdd": {
+        "description": "Title of the create-piggy-bank screen"
+    },
+    "billTitleAdd": "新建账单",
+    "@billTitleAdd": {
+        "description": "Title of the create-bill screen"
+    },
+    "formLabelName": "名称",
+    "@formLabelName": {
+        "description": "Generic name field label used by the create forms"
+    },
+    "formLabelPeriod": "周期",
+    "@formLabelPeriod": {
+        "description": "Budget period field label"
+    },
+    "formLabelRepeat": "重复",
+    "@formLabelRepeat": {
+        "description": "Bill repeat frequency field label"
+    },
+    "formLabelTargetAmount": "目标金额",
+    "@formLabelTargetAmount": {
+        "description": "Piggy bank target amount field label"
+    },
+    "formLabelStartDate": "开始日期",
+    "@formLabelStartDate": {
+        "description": "Piggy bank start date field label"
+    },
+    "formLabelTargetDate": "目标日期",
+    "@formLabelTargetDate": {
+        "description": "Piggy bank target date field label"
+    },
+    "formLabelTargetDateNone": "不设目标",
+    "@formLabelTargetDateNone": {
+        "description": "Placeholder for an unset piggy bank target date"
+    },
+    "formLabelFirstDate": "首次日期",
+    "@formLabelFirstDate": {
+        "description": "Bill first date field label"
+    },
+    "formLabelEndDate": "结束日期",
+    "@formLabelEndDate": {
+        "description": "Bill end date field label"
+    },
+    "formLabelEndDateNone": "永不结束",
+    "@formLabelEndDateNone": {
+        "description": "Placeholder for an unset bill end date"
+    },
+    "formErrorRequired": "此项必填",
+    "@formErrorRequired": {
+        "description": "Validation message for an empty required field"
+    },
+    "formErrorAmountInvalid": "请输入大于 0 的金额",
+    "@formErrorAmountInvalid": {
+        "description": "Validation message for an invalid amount"
+    },
+    "piggyFormErrorNoAccount": "需要一个资产账户才能创建存钱罐",
+    "@piggyFormErrorNoAccount": {
+        "description": "Validation message when no asset account is available for a piggy bank"
+    },
+    "budgetEmptyTitle": "还没有预算",
+    "@budgetEmptyTitle": {
+        "description": "Empty state title of the budget dashboard card"
+    },
+    "budgetEmptySubtitle": "预算用来给每个周期的支出设一个上限。",
+    "@budgetEmptySubtitle": {
+        "description": "Empty state subtitle of the budget dashboard card"
+    },
+    "generalLeft": "剩余",
+    "generalLeft@": {},
+    "homeMainActionPrivacyMode": "显示/隐藏所有金额（隐私模式）",
+    "homePiggySavePerMonth": "每月存入：{amount}",
+    "homePiggyTotal": "总计：{amount}",
+    "settingsLockscreenHelp": "启动应用时要求验证身份",
+    "settingsNLAccessEnabledDescription": "Waterfly 可以读取受支持的通知。",
+    "settingsNLAccessEnabledTitle": "已获得通知使用权",
+    "settingsNLAccessNeededDescription": "授予通知使用权，Waterfly 才能读取受支持的通知。",
+    "settingsNLAccessNeededTitle": "需要通知使用权",
+    "settingsNLListenerStoppedDescription": "打开安卓的通知使用权设置并重新启用 Waterfly。",
+    "settingsNLOnboardingAction": "启用通知使用权",
+    "settingsNLOnboardingDescription": "安卓会授予 Waterfly 通知使用权，但 Waterfly 只处理你登记过的应用。你随时可以在安卓设置中关闭。",
+    "settingsNLOnboardingTitle": "设置通知处理",
+    "settingsNLPermissionRequestFailure": "无法打开通知权限设置。",
+    "settingsNLPostPermissionAction": "允许通知",
+    "settingsNLPostPermissionDescription": "允许 Waterfly 显示记账提示，并在自动处理需要你确认时通知你。",
+    "settingsNLPostPermissionTitle": "允许 Waterfly 发送通知",
+    "settingsNLServiceCheckingTitle": "正在检查通知使用权",
+    "settingsNLServiceUnavailableTitle": "状态不可用",
+    "settingsTag": "交易打标签",
+    "settingsTagAllHelp": "为所有新交易自动添加一个标签。",
+    "settingsTagList": "已选 {count, plural, =1{标签：{tags}} other{标签：{tags}}}",
+    "settingsTagNLHelp": "为通过通知监听器创建的交易自动添加一个标签。",
+    "tagNone": "<无标签>",
     "billsExactAmountAndFrequency": "账单匹配金额为 {value} 的交易。{frequency, select, weekly{每周} monthly{每月} quarterly{每季度} halfyear{每半年} yearly{每年} other{未知}}重复{skip, plural, =0{} other{，跳过 {skip} 次}}。",
     "@billsExactAmountAndFrequency": {
         "description": "Subscription match for exact amount and frequency",
@@ -617,11 +722,11 @@
             }
         }
     },
-    "homePiggyNoAccounts": "没有设立存钱罐。",
+    "homePiggyNoAccounts": "还没有存钱罐",
     "@homePiggyNoAccounts": {
         "description": "Information that no piggy banks are existing"
     },
-    "homePiggyNoAccountsSubtitle": "在网络界面中创建一些！",
+    "homePiggyNoAccountsSubtitle": "存钱罐用来为一个目标慢慢攒钱。",
     "@homePiggyNoAccountsSubtitle": {
         "description": "Subtitle if no piggy banks are existing, hinting to use the webinterface to create some."
     },
@@ -1169,6 +1274,30 @@
     "@transactionTitleDelete": {
         "description": "Title: Delete existing transaction"
     },
+    "budgetTitleDelete": "删除预算",
+    "@budgetTitleDelete": {
+        "description": "Title: Delete existing budget"
+    },
+    "budgetDeleteConfirm": "确定删除此项预算？",
+    "@budgetDeleteConfirm": {
+        "description": "Confirmation: delete a budget"
+    },
+    "billTitleDelete": "删除账单",
+    "@billTitleDelete": {
+        "description": "Title: Delete existing bill"
+    },
+    "billDeleteConfirm": "确定删除此项账单？",
+    "@billDeleteConfirm": {
+        "description": "Confirmation: delete a bill"
+    },
+    "piggyTitleDelete": "删除存钱罐",
+    "@piggyTitleDelete": {
+        "description": "Title: Delete existing piggy bank"
+    },
+    "piggyDeleteConfirm": "确定删除此项存钱罐？",
+    "@piggyDeleteConfirm": {
+        "description": "Confirmation: delete a piggy bank"
+    },
     "transactionTitleEdit": "编辑交易",
     "@transactionTitleEdit": {
         "description": "Title: Edit existing transaction"
@@ -1184,5 +1313,109 @@
     "transactionTypeWithdrawal": "取款",
     "@transactionTypeWithdrawal": {
         "description": "Withdrawal transaction type"
-    }
+    },
+    "themeStudioTitle": "主题工作室",
+    "themeStudioPreview": "实时预览",
+    "themeStudioPresets": "预设主题",
+    "themeStudioColors": "颜色",
+    "themeStudioDarkHint": "深色配色由这些颜色自动推导，切换系统深色模式即可预览。",
+    "themeStudioRadius": "圆角",
+    "themeStudioRadiusCompact": "紧凑",
+    "themeStudioRadiusStandard": "标准",
+    "themeStudioRadiusSoft": "柔和",
+    "themeStudioSaved": "我的主题",
+    "themeStudioNoSaved": "还没有保存过主题。调好颜色后可以存成自己的主题。",
+    "themeStudioReset": "恢复默认",
+    "themeStudioResetDone": "已恢复默认主题",
+    "themeStudioUpdate": "更新当前主题",
+    "themeStudioSaveAs": "保存为新主题",
+    "themeStudioSavedDone": "主题已保存",
+    "themeStudioNameTitle": "给主题起个名字",
+    "themeStudioNameHint": "例如：深蓝夜",
+    "themeStudioSave": "保存",
+    "themeStudioDiscardTitle": "还有未保存的配色",
+    "themeStudioDiscardBody": "现在离开，这次的调整会丢失。",
+    "themeStudioDiscard": "放弃修改",
+    "themeStudioKeepEditing": "继续编辑",
+    "themeStudioRename": "重命名",
+    "themeStudioDelete": "删除",
+    "themeStudioDeleted": "主题已删除",
+    "themeStudioApplied": "已应用",
+    "themeStudioHex": "色值",
+    "themeStudioSampleName": "超市采购",
+    "themeStudioSampleIncome": "工资",
+    "themeStudioSampleButton": "主按钮",
+    "themeStudioSampleChip": "标签",
+    "themeColorPrimary": "主色",
+    "themeColorPage": "页面底色",
+    "themeColorSurface": "卡片",
+    "themeColorFill": "填充",
+    "themeColorHairline": "分隔线",
+    "themeColorInk": "正文文字",
+    "themeColorIn": "收入",
+    "themeColorOut": "支出",
+    "themeColorTransfer": "转账",
+    "themeColorError": "错误",
+    "themePresetDefault": "墨蓝",
+    "themePresetGraphite": "石墨",
+    "themePresetPine": "松绿",
+    "themePresetIndigo": "靛蓝",
+    "themePresetViolet": "紫罗兰",
+    "themePresetClay": "陶土",
+    "themePresetWine": "酒红",
+    "themePresetMidnight": "午夜",
+    "@themeStudioTitle": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioPreview": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioPresets": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioColors": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDarkHint": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRadius": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRadiusCompact": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRadiusStandard": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRadiusSoft": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSaved": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioNoSaved": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioReset": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioResetDone": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioUpdate": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSaveAs": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSavedDone": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioNameTitle": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioNameHint": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSave": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDiscardTitle": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDiscardBody": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDiscard": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioKeepEditing": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRename": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDelete": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDeleted": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioApplied": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioHex": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSampleName": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSampleIncome": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSampleButton": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSampleChip": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeColorPrimary": {"description": "Color slot label in the theme studio."},
+    "@themeColorPage": {"description": "Color slot label in the theme studio."},
+    "@themeColorSurface": {"description": "Color slot label in the theme studio."},
+    "@themeColorFill": {"description": "Color slot label in the theme studio."},
+    "@themeColorHairline": {"description": "Color slot label in the theme studio."},
+    "@themeColorInk": {"description": "Color slot label in the theme studio."},
+    "@themeColorIn": {"description": "Color slot label in the theme studio."},
+    "@themeColorOut": {"description": "Color slot label in the theme studio."},
+    "@themeColorTransfer": {"description": "Color slot label in the theme studio."},
+    "@themeColorError": {"description": "Color slot label in the theme studio."},
+    "@themePresetDefault": {"description": "Name of a built-in theme preset."},
+    "@themePresetGraphite": {"description": "Name of a built-in theme preset."},
+    "@themePresetPine": {"description": "Name of a built-in theme preset."},
+    "@themePresetIndigo": {"description": "Name of a built-in theme preset."},
+    "@themePresetViolet": {"description": "Name of a built-in theme preset."},
+    "@themePresetClay": {"description": "Name of a built-in theme preset."},
+    "@themePresetWine": {"description": "Name of a built-in theme preset."},
+    "@themePresetMidnight": {"description": "Name of a built-in theme preset."},
+    "themeStudioDynamicOn": "正在跟随系统配色",
+    "@themeStudioDynamicOn": {"description": "Banner shown in the theme studio when system dynamic colors are enabled."},
+    "themeStudioDynamicOff": "关闭系统配色，改用我的配色",
+    "@themeStudioDynamicOff": {"description": "Banner shown in the theme studio when system dynamic colors are enabled."}
 }

@@ -85,6 +85,86 @@
     "@billsErrorLoading": {
         "description": "Generic error message when subscriptions can't be loaded (shouldn't occur)"
     },
+    "billsEmptyTitle": "No bills yet",
+    "@billsEmptyTitle": {
+        "description": "Empty state title on the bills page, shown when the user has not created any bill yet"
+    },
+    "billsEmptySubtitle": "Bills track recurring expenses like rent or subscriptions.",
+    "@billsEmptySubtitle": {
+        "description": "Empty state subtitle on the bills page, telling the user where bills can be created"
+    },
+    "budgetTitleAdd": "New budget",
+    "@budgetTitleAdd": {
+        "description": "Title of the create-budget screen"
+    },
+    "piggyTitleAdd": "New piggy bank",
+    "@piggyTitleAdd": {
+        "description": "Title of the create-piggy-bank screen"
+    },
+    "billTitleAdd": "New bill",
+    "@billTitleAdd": {
+        "description": "Title of the create-bill screen"
+    },
+    "formLabelName": "Name",
+    "@formLabelName": {
+        "description": "Generic name field label used by the create forms"
+    },
+    "formLabelPeriod": "Period",
+    "@formLabelPeriod": {
+        "description": "Budget period field label"
+    },
+    "formLabelRepeat": "Repeats",
+    "@formLabelRepeat": {
+        "description": "Bill repeat frequency field label"
+    },
+    "formLabelTargetAmount": "Target amount",
+    "@formLabelTargetAmount": {
+        "description": "Piggy bank target amount field label"
+    },
+    "formLabelStartDate": "Start date",
+    "@formLabelStartDate": {
+        "description": "Piggy bank start date field label"
+    },
+    "formLabelTargetDate": "Target date",
+    "@formLabelTargetDate": {
+        "description": "Piggy bank target date field label"
+    },
+    "formLabelTargetDateNone": "No target",
+    "@formLabelTargetDateNone": {
+        "description": "Placeholder for an unset piggy bank target date"
+    },
+    "formLabelFirstDate": "First date",
+    "@formLabelFirstDate": {
+        "description": "Bill first date field label"
+    },
+    "formLabelEndDate": "End date",
+    "@formLabelEndDate": {
+        "description": "Bill end date field label"
+    },
+    "formLabelEndDateNone": "Never ends",
+    "@formLabelEndDateNone": {
+        "description": "Placeholder for an unset bill end date"
+    },
+    "formErrorRequired": "This field is required",
+    "@formErrorRequired": {
+        "description": "Validation message for an empty required field"
+    },
+    "formErrorAmountInvalid": "Enter an amount greater than 0",
+    "@formErrorAmountInvalid": {
+        "description": "Validation message for an invalid amount"
+    },
+    "piggyFormErrorNoAccount": "An asset account is required",
+    "@piggyFormErrorNoAccount": {
+        "description": "Validation message when no asset account is available for a piggy bank"
+    },
+    "budgetEmptyTitle": "No budgets yet",
+    "@budgetEmptyTitle": {
+        "description": "Empty state title of the budget dashboard card"
+    },
+    "budgetEmptySubtitle": "A budget caps how much you spend per period.",
+    "@budgetEmptySubtitle": {
+        "description": "Empty state subtitle of the budget dashboard card"
+    },
     "billsExactAmountAndFrequency": "Subscription matches transactions of {value}. Repeats {frequency, select, weekly{weekly} monthly{monthly} quarterly{quarterly} halfyear{half-yearly} yearly{yearly} other{unknown}}{skip, plural, =0{} other{, skips over {skip}}}.",
     "@billsExactAmountAndFrequency": {
         "description": "Subscription match for exact amount and frequency",
@@ -625,11 +705,11 @@
             }
         }
     },
-    "homePiggyNoAccounts": "No piggy banks set up.",
+    "homePiggyNoAccounts": "No piggy banks yet",
     "@homePiggyNoAccounts": {
         "description": "Information that no piggy banks are existing"
     },
-    "homePiggyNoAccountsSubtitle": "Create some in the webinterface!",
+    "homePiggyNoAccountsSubtitle": "Piggy banks help you save towards a goal.",
     "@homePiggyNoAccountsSubtitle": {
         "description": "Subtitle if no piggy banks are existing, hinting to use the webinterface to create some."
     },
@@ -1290,6 +1370,30 @@
     "transactionTitleDelete": "Delete Transaction",
     "@transactionTitleDelete": {
         "description": "Title: Delete existing transaction"
+    },
+    "budgetTitleDelete": "Delete Budget",
+    "@budgetTitleDelete": {
+        "description": "Title: Delete existing budget"
+    },
+    "budgetDeleteConfirm": "Are you sure you want to delete this budget?",
+    "@budgetDeleteConfirm": {
+        "description": "Confirmation: delete a budget"
+    },
+    "billTitleDelete": "Delete Bill",
+    "@billTitleDelete": {
+        "description": "Title: Delete existing bill"
+    },
+    "billDeleteConfirm": "Are you sure you want to delete this bill?",
+    "@billDeleteConfirm": {
+        "description": "Confirmation: delete a bill"
+    },
+    "piggyTitleDelete": "Delete Piggy Bank",
+    "@piggyTitleDelete": {
+        "description": "Title: Delete existing piggy bank"
+    },
+    "piggyDeleteConfirm": "Are you sure you want to delete this piggy bank?",
+    "@piggyDeleteConfirm": {
+        "description": "Confirmation: delete a piggy bank"
     },
     "transactionTitleEdit": "Edit Transaction",
     "@transactionTitleEdit": {
@@ -3160,5 +3264,109 @@
     "@notificationsCurrencyDynamicPreviewLookupFailure": {
         "description": "Detailed failed dynamic currency lookup guidance shown in the configuration dialog.",
         "placeholders": {"captured": {"type": "String", "example": "CAD"}}
-    }
+    },
+    "themeStudioTitle": "Theme studio",
+    "themeStudioPreview": "Live preview",
+    "themeStudioPresets": "Presets",
+    "themeStudioColors": "Colors",
+    "themeStudioDarkHint": "Dark colors are derived from these automatically — switch the system to dark mode to preview.",
+    "themeStudioRadius": "Corner radius",
+    "themeStudioRadiusCompact": "Compact",
+    "themeStudioRadiusStandard": "Standard",
+    "themeStudioRadiusSoft": "Soft",
+    "themeStudioSaved": "My themes",
+    "themeStudioNoSaved": "No saved themes yet. Tune the colors, then save them as your own.",
+    "themeStudioReset": "Reset to default",
+    "themeStudioResetDone": "Default theme restored",
+    "themeStudioUpdate": "Update theme",
+    "themeStudioSaveAs": "Save as new",
+    "themeStudioSavedDone": "Theme saved",
+    "themeStudioNameTitle": "Name this theme",
+    "themeStudioNameHint": "e.g. Midnight blue",
+    "themeStudioSave": "Save",
+    "themeStudioDiscardTitle": "Unsaved colors",
+    "themeStudioDiscardBody": "Your changes here will be lost if you leave.",
+    "themeStudioDiscard": "Discard",
+    "themeStudioKeepEditing": "Keep editing",
+    "themeStudioRename": "Rename",
+    "themeStudioDelete": "Delete",
+    "themeStudioDeleted": "Theme deleted",
+    "themeStudioApplied": "Theme applied",
+    "themeStudioHex": "Hex",
+    "themeStudioSampleName": "Groceries",
+    "themeStudioSampleIncome": "Salary",
+    "themeStudioSampleButton": "Primary",
+    "themeStudioSampleChip": "Tag",
+    "themeColorPrimary": "Primary",
+    "themeColorPage": "Page background",
+    "themeColorSurface": "Card surface",
+    "themeColorFill": "Fill",
+    "themeColorHairline": "Hairline",
+    "themeColorInk": "Body text",
+    "themeColorIn": "Income",
+    "themeColorOut": "Expense",
+    "themeColorTransfer": "Transfer",
+    "themeColorError": "Error",
+    "themePresetDefault": "Waterfly",
+    "themePresetGraphite": "Graphite",
+    "themePresetPine": "Pine",
+    "themePresetIndigo": "Indigo",
+    "themePresetViolet": "Violet",
+    "themePresetClay": "Clay",
+    "themePresetWine": "Wine",
+    "themePresetMidnight": "Midnight",
+    "@themeStudioTitle": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioPreview": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioPresets": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioColors": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDarkHint": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRadius": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRadiusCompact": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRadiusStandard": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRadiusSoft": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSaved": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioNoSaved": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioReset": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioResetDone": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioUpdate": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSaveAs": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSavedDone": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioNameTitle": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioNameHint": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSave": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDiscardTitle": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDiscardBody": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDiscard": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioKeepEditing": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioRename": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDelete": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioDeleted": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioApplied": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioHex": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSampleName": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSampleIncome": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSampleButton": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeStudioSampleChip": {"description": "Theme studio option shown in the settings theme studio."},
+    "@themeColorPrimary": {"description": "Color slot label in the theme studio."},
+    "@themeColorPage": {"description": "Color slot label in the theme studio."},
+    "@themeColorSurface": {"description": "Color slot label in the theme studio."},
+    "@themeColorFill": {"description": "Color slot label in the theme studio."},
+    "@themeColorHairline": {"description": "Color slot label in the theme studio."},
+    "@themeColorInk": {"description": "Color slot label in the theme studio."},
+    "@themeColorIn": {"description": "Color slot label in the theme studio."},
+    "@themeColorOut": {"description": "Color slot label in the theme studio."},
+    "@themeColorTransfer": {"description": "Color slot label in the theme studio."},
+    "@themeColorError": {"description": "Color slot label in the theme studio."},
+    "@themePresetDefault": {"description": "Name of a built-in theme preset."},
+    "@themePresetGraphite": {"description": "Name of a built-in theme preset."},
+    "@themePresetPine": {"description": "Name of a built-in theme preset."},
+    "@themePresetIndigo": {"description": "Name of a built-in theme preset."},
+    "@themePresetViolet": {"description": "Name of a built-in theme preset."},
+    "@themePresetClay": {"description": "Name of a built-in theme preset."},
+    "@themePresetWine": {"description": "Name of a built-in theme preset."},
+    "@themePresetMidnight": {"description": "Name of a built-in theme preset."},
+    "themeStudioDynamicOn": "System colors are on",
+    "@themeStudioDynamicOn": {"description": "Banner shown in the theme studio when system dynamic colors are enabled."},
+    "themeStudioDynamicOff": "Turn off and use my colors",
+    "@themeStudioDynamicOff": {"description": "Banner shown in the theme studio when system dynamic colors are enabled."}
 }

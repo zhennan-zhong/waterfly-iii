@@ -82,6 +82,68 @@ class SIt extends S {
   String get billsErrorLoading => 'Errore caricando i pagamenti ricorrenti.';
 
   @override
+  String get billsEmptyTitle => 'No bills yet';
+
+  @override
+  String get billsEmptySubtitle =>
+      'Bills track recurring expenses like rent or subscriptions.';
+
+  @override
+  String get budgetTitleAdd => 'New budget';
+
+  @override
+  String get piggyTitleAdd => 'New piggy bank';
+
+  @override
+  String get billTitleAdd => 'New bill';
+
+  @override
+  String get formLabelName => 'Name';
+
+  @override
+  String get formLabelPeriod => 'Period';
+
+  @override
+  String get formLabelRepeat => 'Repeats';
+
+  @override
+  String get formLabelTargetAmount => 'Target amount';
+
+  @override
+  String get formLabelStartDate => 'Start date';
+
+  @override
+  String get formLabelTargetDate => 'Target date';
+
+  @override
+  String get formLabelTargetDateNone => 'No target';
+
+  @override
+  String get formLabelFirstDate => 'First date';
+
+  @override
+  String get formLabelEndDate => 'End date';
+
+  @override
+  String get formLabelEndDateNone => 'Never ends';
+
+  @override
+  String get formErrorRequired => 'This field is required';
+
+  @override
+  String get formErrorAmountInvalid => 'Enter an amount greater than 0';
+
+  @override
+  String get piggyFormErrorNoAccount => 'An asset account is required';
+
+  @override
+  String get budgetEmptyTitle => 'No budgets yet';
+
+  @override
+  String get budgetEmptySubtitle =>
+      'A budget caps how much you spend per period.';
+
+  @override
   String billsExactAmountAndFrequency(
     String value,
     String frequency,
@@ -1006,6 +1068,26 @@ class SIt extends S {
 
   @override
   String get transactionTitleDelete => 'Elimina Transazione';
+
+  @override
+  String get budgetTitleDelete => 'Delete Budget';
+
+  @override
+  String get budgetDeleteConfirm =>
+      'Are you sure you want to delete this budget?';
+
+  @override
+  String get billTitleDelete => 'Delete Bill';
+
+  @override
+  String get billDeleteConfirm => 'Are you sure you want to delete this bill?';
+
+  @override
+  String get piggyTitleDelete => 'Delete Piggy Bank';
+
+  @override
+  String get piggyDeleteConfirm =>
+      'Are you sure you want to delete this piggy bank?';
 
   @override
   String get transactionTitleEdit => 'Modifica Transazione';
@@ -3951,4 +4033,163 @@ class SIt extends S {
   String notificationsCurrencyDynamicPreviewLookupFailure(String captured) {
     return 'Waterfly could not check \"$captured\" against Firefly currencies right now. Verify that Firefly III is available and its currencies can be loaded. You can still save this configuration; Waterfly will try the lookup again when a notification is processed.';
   }
+
+  @override
+  String get themeStudioTitle => 'Theme studio';
+
+  @override
+  String get themeStudioPreview => 'Live preview';
+
+  @override
+  String get themeStudioPresets => 'Presets';
+
+  @override
+  String get themeStudioColors => 'Colors';
+
+  @override
+  String get themeStudioDarkHint =>
+      'Dark colors are derived from these automatically — switch the system to dark mode to preview.';
+
+  @override
+  String get themeStudioRadius => 'Corner radius';
+
+  @override
+  String get themeStudioRadiusCompact => 'Compact';
+
+  @override
+  String get themeStudioRadiusStandard => 'Standard';
+
+  @override
+  String get themeStudioRadiusSoft => 'Soft';
+
+  @override
+  String get themeStudioSaved => 'My themes';
+
+  @override
+  String get themeStudioNoSaved =>
+      'No saved themes yet. Tune the colors, then save them as your own.';
+
+  @override
+  String get themeStudioReset => 'Reset to default';
+
+  @override
+  String get themeStudioResetDone => 'Default theme restored';
+
+  @override
+  String get themeStudioUpdate => 'Update theme';
+
+  @override
+  String get themeStudioSaveAs => 'Save as new';
+
+  @override
+  String get themeStudioSavedDone => 'Theme saved';
+
+  @override
+  String get themeStudioNameTitle => 'Name this theme';
+
+  @override
+  String get themeStudioNameHint => 'e.g. Midnight blue';
+
+  @override
+  String get themeStudioSave => 'Save';
+
+  @override
+  String get themeStudioDiscardTitle => 'Unsaved colors';
+
+  @override
+  String get themeStudioDiscardBody =>
+      'Your changes here will be lost if you leave.';
+
+  @override
+  String get themeStudioDiscard => 'Discard';
+
+  @override
+  String get themeStudioKeepEditing => 'Keep editing';
+
+  @override
+  String get themeStudioRename => 'Rename';
+
+  @override
+  String get themeStudioDelete => 'Delete';
+
+  @override
+  String get themeStudioDeleted => 'Theme deleted';
+
+  @override
+  String get themeStudioApplied => 'Theme applied';
+
+  @override
+  String get themeStudioHex => 'Hex';
+
+  @override
+  String get themeStudioSampleName => 'Groceries';
+
+  @override
+  String get themeStudioSampleIncome => 'Salary';
+
+  @override
+  String get themeStudioSampleButton => 'Primary';
+
+  @override
+  String get themeStudioSampleChip => 'Tag';
+
+  @override
+  String get themeColorPrimary => 'Primary';
+
+  @override
+  String get themeColorPage => 'Page background';
+
+  @override
+  String get themeColorSurface => 'Card surface';
+
+  @override
+  String get themeColorFill => 'Fill';
+
+  @override
+  String get themeColorHairline => 'Hairline';
+
+  @override
+  String get themeColorInk => 'Body text';
+
+  @override
+  String get themeColorIn => 'Income';
+
+  @override
+  String get themeColorOut => 'Expense';
+
+  @override
+  String get themeColorTransfer => 'Transfer';
+
+  @override
+  String get themeColorError => 'Error';
+
+  @override
+  String get themePresetDefault => 'Waterfly';
+
+  @override
+  String get themePresetGraphite => 'Graphite';
+
+  @override
+  String get themePresetPine => 'Pine';
+
+  @override
+  String get themePresetIndigo => 'Indigo';
+
+  @override
+  String get themePresetViolet => 'Violet';
+
+  @override
+  String get themePresetClay => 'Clay';
+
+  @override
+  String get themePresetWine => 'Wine';
+
+  @override
+  String get themePresetMidnight => 'Midnight';
+
+  @override
+  String get themeStudioDynamicOn => 'System colors are on';
+
+  @override
+  String get themeStudioDynamicOff => 'Turn off and use my colors';
 }

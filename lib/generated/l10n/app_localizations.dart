@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ca.dart';
@@ -97,7 +97,8 @@ abstract class S {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -105,7 +106,9 @@ abstract class S {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -224,6 +227,126 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Error loading subscriptions.'**
   String get billsErrorLoading;
+
+  /// Empty state title on the bills page, shown when the user has not created any bill yet
+  ///
+  /// In en, this message translates to:
+  /// **'No bills yet'**
+  String get billsEmptyTitle;
+
+  /// Empty state subtitle on the bills page, telling the user where bills can be created
+  ///
+  /// In en, this message translates to:
+  /// **'Bills track recurring expenses like rent or subscriptions.'**
+  String get billsEmptySubtitle;
+
+  /// Title of the create-budget screen
+  ///
+  /// In en, this message translates to:
+  /// **'New budget'**
+  String get budgetTitleAdd;
+
+  /// Title of the create-piggy-bank screen
+  ///
+  /// In en, this message translates to:
+  /// **'New piggy bank'**
+  String get piggyTitleAdd;
+
+  /// Title of the create-bill screen
+  ///
+  /// In en, this message translates to:
+  /// **'New bill'**
+  String get billTitleAdd;
+
+  /// Generic name field label used by the create forms
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get formLabelName;
+
+  /// Budget period field label
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get formLabelPeriod;
+
+  /// Bill repeat frequency field label
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get formLabelRepeat;
+
+  /// Piggy bank target amount field label
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get formLabelTargetAmount;
+
+  /// Piggy bank start date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get formLabelStartDate;
+
+  /// Piggy bank target date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get formLabelTargetDate;
+
+  /// Placeholder for an unset piggy bank target date
+  ///
+  /// In en, this message translates to:
+  /// **'No target'**
+  String get formLabelTargetDateNone;
+
+  /// Bill first date field label
+  ///
+  /// In en, this message translates to:
+  /// **'First date'**
+  String get formLabelFirstDate;
+
+  /// Bill end date field label
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get formLabelEndDate;
+
+  /// Placeholder for an unset bill end date
+  ///
+  /// In en, this message translates to:
+  /// **'Never ends'**
+  String get formLabelEndDateNone;
+
+  /// Validation message for an empty required field
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get formErrorRequired;
+
+  /// Validation message for an invalid amount
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than 0'**
+  String get formErrorAmountInvalid;
+
+  /// Validation message when no asset account is available for a piggy bank
+  ///
+  /// In en, this message translates to:
+  /// **'An asset account is required'**
+  String get piggyFormErrorNoAccount;
+
+  /// Empty state title of the budget dashboard card
+  ///
+  /// In en, this message translates to:
+  /// **'No budgets yet'**
+  String get budgetEmptyTitle;
+
+  /// Empty state subtitle of the budget dashboard card
+  ///
+  /// In en, this message translates to:
+  /// **'A budget caps how much you spend per period.'**
+  String get budgetEmptySubtitle;
 
   /// Subscription match for exact amount and frequency
   ///
@@ -834,13 +957,13 @@ abstract class S {
   /// Information that no piggy banks are existing
   ///
   /// In en, this message translates to:
-  /// **'No piggy banks set up.'**
+  /// **'No piggy banks yet'**
   String get homePiggyNoAccounts;
 
   /// Subtitle if no piggy banks are existing, hinting to use the webinterface to create some.
   ///
   /// In en, this message translates to:
-  /// **'Create some in the webinterface!'**
+  /// **'Piggy banks help you save towards a goal.'**
   String get homePiggyNoAccountsSubtitle;
 
   /// How much money is left to save
@@ -1676,6 +1799,42 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Delete Transaction'**
   String get transactionTitleDelete;
+
+  /// Title: Delete existing budget
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Budget'**
+  String get budgetTitleDelete;
+
+  /// Confirmation: delete a budget
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this budget?'**
+  String get budgetDeleteConfirm;
+
+  /// Title: Delete existing bill
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Bill'**
+  String get billTitleDelete;
+
+  /// Confirmation: delete a bill
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this bill?'**
+  String get billDeleteConfirm;
+
+  /// Title: Delete existing piggy bank
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Piggy Bank'**
+  String get piggyTitleDelete;
+
+  /// Confirmation: delete a piggy bank
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this piggy bank?'**
+  String get piggyDeleteConfirm;
 
   /// Title: Edit existing transaction
   ///
@@ -6175,6 +6334,318 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Waterfly could not check \"{captured}\" against Firefly currencies right now. Verify that Firefly III is available and its currencies can be loaded. You can still save this configuration; Waterfly will try the lookup again when a notification is processed.'**
   String notificationsCurrencyDynamicPreviewLookupFailure(String captured);
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme studio'**
+  String get themeStudioTitle;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get themeStudioPreview;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get themeStudioPresets;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get themeStudioColors;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark colors are derived from these automatically — switch the system to dark mode to preview.'**
+  String get themeStudioDarkHint;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner radius'**
+  String get themeStudioRadius;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get themeStudioRadiusCompact;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get themeStudioRadiusStandard;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get themeStudioRadiusSoft;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'My themes'**
+  String get themeStudioSaved;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved themes yet. Tune the colors, then save them as your own.'**
+  String get themeStudioNoSaved;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get themeStudioReset;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Default theme restored'**
+  String get themeStudioResetDone;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Update theme'**
+  String get themeStudioUpdate;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as new'**
+  String get themeStudioSaveAs;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme saved'**
+  String get themeStudioSavedDone;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this theme'**
+  String get themeStudioNameTitle;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Midnight blue'**
+  String get themeStudioNameHint;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get themeStudioSave;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved colors'**
+  String get themeStudioDiscardTitle;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes here will be lost if you leave.'**
+  String get themeStudioDiscardBody;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get themeStudioDiscard;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get themeStudioKeepEditing;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get themeStudioRename;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get themeStudioDelete;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme deleted'**
+  String get themeStudioDeleted;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme applied'**
+  String get themeStudioApplied;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex'**
+  String get themeStudioHex;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get themeStudioSampleName;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get themeStudioSampleIncome;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get themeStudioSampleButton;
+
+  /// Theme studio option shown in the settings theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get themeStudioSampleChip;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get themeColorPrimary;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Page background'**
+  String get themeColorPage;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Card surface'**
+  String get themeColorSurface;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get themeColorFill;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Hairline'**
+  String get themeColorHairline;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Body text'**
+  String get themeColorInk;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get themeColorIn;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get themeColorOut;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get themeColorTransfer;
+
+  /// Color slot label in the theme studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get themeColorError;
+
+  /// Name of a built-in theme preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Waterfly'**
+  String get themePresetDefault;
+
+  /// Name of a built-in theme preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get themePresetGraphite;
+
+  /// Name of a built-in theme preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Pine'**
+  String get themePresetPine;
+
+  /// Name of a built-in theme preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get themePresetIndigo;
+
+  /// Name of a built-in theme preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get themePresetViolet;
+
+  /// Name of a built-in theme preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Clay'**
+  String get themePresetClay;
+
+  /// Name of a built-in theme preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Wine'**
+  String get themePresetWine;
+
+  /// Name of a built-in theme preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get themePresetMidnight;
+
+  /// Banner shown in the theme studio when system dynamic colors are enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'System colors are on'**
+  String get themeStudioDynamicOn;
+
+  /// Banner shown in the theme studio when system dynamic colors are enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off and use my colors'**
+  String get themeStudioDynamicOff;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

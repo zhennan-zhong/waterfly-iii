@@ -82,6 +82,66 @@ class SZh extends S {
   String get billsErrorLoading => '加载账单时出错。';
 
   @override
+  String get billsEmptyTitle => '还没有账单';
+
+  @override
+  String get billsEmptySubtitle => '账单用来跟踪周期性支出，比如房租、订阅。';
+
+  @override
+  String get budgetTitleAdd => '新建预算';
+
+  @override
+  String get piggyTitleAdd => '新建存钱罐';
+
+  @override
+  String get billTitleAdd => '新建账单';
+
+  @override
+  String get formLabelName => '名称';
+
+  @override
+  String get formLabelPeriod => '周期';
+
+  @override
+  String get formLabelRepeat => '重复';
+
+  @override
+  String get formLabelTargetAmount => '目标金额';
+
+  @override
+  String get formLabelStartDate => '开始日期';
+
+  @override
+  String get formLabelTargetDate => '目标日期';
+
+  @override
+  String get formLabelTargetDateNone => '不设目标';
+
+  @override
+  String get formLabelFirstDate => '首次日期';
+
+  @override
+  String get formLabelEndDate => '结束日期';
+
+  @override
+  String get formLabelEndDateNone => '永不结束';
+
+  @override
+  String get formErrorRequired => '此项必填';
+
+  @override
+  String get formErrorAmountInvalid => '请输入大于 0 的金额';
+
+  @override
+  String get piggyFormErrorNoAccount => '需要一个资产账户才能创建存钱罐';
+
+  @override
+  String get budgetEmptyTitle => '还没有预算';
+
+  @override
+  String get budgetEmptySubtitle => '预算用来给每个周期的支出设一个上限。';
+
+  @override
   String billsExactAmountAndFrequency(
     String value,
     String frequency,
@@ -362,7 +422,7 @@ class SZh extends S {
   String get generalIncome => '收入';
 
   @override
-  String get generalLeft => 'Left';
+  String get generalLeft => '剩余';
 
   @override
   String get generalLiabilities => '负债';
@@ -395,8 +455,7 @@ class SZh extends S {
   String get generalUnknown => '未知';
 
   @override
-  String get homeMainActionPrivacyMode =>
-      'Show/Hide all amounts (Privacy Mode)';
+  String get homeMainActionPrivacyMode => '显示/隐藏所有金额（隐私模式）';
 
   @override
   String homeMainBillsInterval(String period) {
@@ -495,10 +554,10 @@ class SZh extends S {
   }
 
   @override
-  String get homePiggyNoAccounts => '没有设立存钱罐。';
+  String get homePiggyNoAccounts => '还没有存钱罐';
 
   @override
-  String get homePiggyNoAccountsSubtitle => '在网络界面中创建一些！';
+  String get homePiggyNoAccountsSubtitle => '存钱罐用来为一个目标慢慢攒钱。';
 
   @override
   String homePiggyRemaining(String amount) {
@@ -512,7 +571,7 @@ class SZh extends S {
 
   @override
   String homePiggySavePerMonth(String amount) {
-    return 'Save per month: $amount';
+    return '每月存入：$amount';
   }
 
   @override
@@ -541,7 +600,7 @@ class SZh extends S {
 
   @override
   String homePiggyTotal(String amount) {
-    return 'Total: $amount';
+    return '总计：$amount';
   }
 
   @override
@@ -727,7 +786,7 @@ class SZh extends S {
   String get settingsLockscreen => '锁屏选项';
 
   @override
-  String get settingsLockscreenHelp => 'Require authentication on app startup';
+  String get settingsLockscreenHelp => '启动应用时要求验证身份';
 
   @override
   String get settingsLockscreenInitial => '请验证以启用锁屏界面。';
@@ -740,14 +799,13 @@ class SZh extends S {
   String get settingsNLPermissionNotGranted => '未授予权限';
 
   @override
-  String get settingsNLPermissionRequestFailure =>
-      'Notification permission settings could not be opened.';
+  String get settingsNLPermissionRequestFailure => '无法打开通知权限设置。';
 
   @override
   String get settingsNLServiceChecking => '正在检查状态...';
 
   @override
-  String get settingsNLServiceCheckingTitle => 'Checking notification access';
+  String get settingsNLServiceCheckingTitle => '正在检查通知使用权';
 
   @override
   String settingsNLServiceCheckingError(String error) {
@@ -755,48 +813,47 @@ class SZh extends S {
   }
 
   @override
-  String get settingsNLServiceUnavailableTitle => 'Status unavailable';
+  String get settingsNLServiceUnavailableTitle => '状态不可用';
 
   @override
-  String get settingsNLAccessNeededTitle => 'Notification access needed';
+  String get settingsNLAccessNeededTitle => '需要通知使用权';
 
   @override
   String get settingsNLAccessNeededDescription =>
-      'Grant notification access so Waterfly can read supported notifications.';
+      '授予通知使用权，Waterfly 才能读取受支持的通知。';
 
   @override
-  String get settingsNLOnboardingTitle => 'Set up notification processing';
+  String get settingsNLOnboardingTitle => '设置通知处理';
 
   @override
   String get settingsNLOnboardingDescription =>
-      'Android grants notification access to Waterfly, but Waterfly only processes applications you register. You can disable access at any time in Android settings.';
+      '安卓会授予 Waterfly 通知使用权，但 Waterfly 只处理你登记过的应用。你随时可以在安卓设置中关闭。';
 
   @override
-  String get settingsNLOnboardingAction => 'Enable notification access';
+  String get settingsNLOnboardingAction => '启用通知使用权';
 
   @override
-  String get settingsNLPostPermissionTitle => 'Allow Waterfly notifications';
+  String get settingsNLPostPermissionTitle => '允许 Waterfly 发送通知';
 
   @override
   String get settingsNLPostPermissionDescription =>
-      'Allow Waterfly to show transaction prompts and notify you when automatic processing needs attention.';
+      '允许 Waterfly 显示记账提示，并在自动处理需要你确认时通知你。';
 
   @override
-  String get settingsNLPostPermissionAction => 'Allow notifications';
+  String get settingsNLPostPermissionAction => '允许通知';
 
   @override
-  String get settingsNLAccessEnabledTitle => 'Notification access enabled';
+  String get settingsNLAccessEnabledTitle => '已获得通知使用权';
 
   @override
-  String get settingsNLAccessEnabledDescription =>
-      'Waterfly can listen for supported notifications.';
+  String get settingsNLAccessEnabledDescription => 'Waterfly 可以读取受支持的通知。';
 
   @override
   String get settingsNLListenerStoppedTitle => 'Listener service stopped';
 
   @override
   String get settingsNLListenerStoppedDescription =>
-      'Open Android notification access settings and re-enable Waterfly.';
+      '打开安卓的通知使用权设置并重新启用 Waterfly。';
 
   @override
   String get settingsNLServiceRunning => '服务正在运行';
@@ -817,26 +874,24 @@ class SZh extends S {
   String get settingsServerConnectionUpdated => '连接设置已更新。';
 
   @override
-  String get settingsTag => 'Tag Transactions';
+  String get settingsTag => '交易打标签';
 
   @override
-  String get settingsTagAllHelp =>
-      'Automatically add a tag for all new transactions.';
+  String get settingsTagAllHelp => '为所有新交易自动添加一个标签。';
 
   @override
   String settingsTagList(int count, String tags) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'tags: $tags',
-      one: 'tag: $tags',
+      other: '标签：$tags',
+      one: '标签：$tags',
     );
-    return 'Selected $_temp0';
+    return '已选 $_temp0';
   }
 
   @override
-  String get settingsTagNLHelp =>
-      'Automatically add a tag for transactions created from the listener.';
+  String get settingsTagNLHelp => '为通过通知监听器创建的交易自动添加一个标签。';
 
   @override
   String get settingsTheme => '应用主题';
@@ -867,7 +922,7 @@ class SZh extends S {
   String get settingsVersionChecking => '正在检查…';
 
   @override
-  String get tagNone => '<no tag>';
+  String get tagNone => '<无标签>';
 
   @override
   String get transactionAttachments => '附件';
@@ -983,6 +1038,24 @@ class SZh extends S {
 
   @override
   String get transactionTitleDelete => '删除交易';
+
+  @override
+  String get budgetTitleDelete => '删除预算';
+
+  @override
+  String get budgetDeleteConfirm => '确定删除此项预算？';
+
+  @override
+  String get billTitleDelete => '删除账单';
+
+  @override
+  String get billDeleteConfirm => '确定删除此项账单？';
+
+  @override
+  String get piggyTitleDelete => '删除存钱罐';
+
+  @override
+  String get piggyDeleteConfirm => '确定删除此项存钱罐？';
 
   @override
   String get transactionTitleEdit => '编辑交易';
@@ -3928,6 +4001,162 @@ class SZh extends S {
   String notificationsCurrencyDynamicPreviewLookupFailure(String captured) {
     return 'Waterfly could not check \"$captured\" against Firefly currencies right now. Verify that Firefly III is available and its currencies can be loaded. You can still save this configuration; Waterfly will try the lookup again when a notification is processed.';
   }
+
+  @override
+  String get themeStudioTitle => '主题工作室';
+
+  @override
+  String get themeStudioPreview => '实时预览';
+
+  @override
+  String get themeStudioPresets => '预设主题';
+
+  @override
+  String get themeStudioColors => '颜色';
+
+  @override
+  String get themeStudioDarkHint => '深色配色由这些颜色自动推导，切换系统深色模式即可预览。';
+
+  @override
+  String get themeStudioRadius => '圆角';
+
+  @override
+  String get themeStudioRadiusCompact => '紧凑';
+
+  @override
+  String get themeStudioRadiusStandard => '标准';
+
+  @override
+  String get themeStudioRadiusSoft => '柔和';
+
+  @override
+  String get themeStudioSaved => '我的主题';
+
+  @override
+  String get themeStudioNoSaved => '还没有保存过主题。调好颜色后可以存成自己的主题。';
+
+  @override
+  String get themeStudioReset => '恢复默认';
+
+  @override
+  String get themeStudioResetDone => '已恢复默认主题';
+
+  @override
+  String get themeStudioUpdate => '更新当前主题';
+
+  @override
+  String get themeStudioSaveAs => '保存为新主题';
+
+  @override
+  String get themeStudioSavedDone => '主题已保存';
+
+  @override
+  String get themeStudioNameTitle => '给主题起个名字';
+
+  @override
+  String get themeStudioNameHint => '例如：深蓝夜';
+
+  @override
+  String get themeStudioSave => '保存';
+
+  @override
+  String get themeStudioDiscardTitle => '还有未保存的配色';
+
+  @override
+  String get themeStudioDiscardBody => '现在离开，这次的调整会丢失。';
+
+  @override
+  String get themeStudioDiscard => '放弃修改';
+
+  @override
+  String get themeStudioKeepEditing => '继续编辑';
+
+  @override
+  String get themeStudioRename => '重命名';
+
+  @override
+  String get themeStudioDelete => '删除';
+
+  @override
+  String get themeStudioDeleted => '主题已删除';
+
+  @override
+  String get themeStudioApplied => '已应用';
+
+  @override
+  String get themeStudioHex => '色值';
+
+  @override
+  String get themeStudioSampleName => '超市采购';
+
+  @override
+  String get themeStudioSampleIncome => '工资';
+
+  @override
+  String get themeStudioSampleButton => '主按钮';
+
+  @override
+  String get themeStudioSampleChip => '标签';
+
+  @override
+  String get themeColorPrimary => '主色';
+
+  @override
+  String get themeColorPage => '页面底色';
+
+  @override
+  String get themeColorSurface => '卡片';
+
+  @override
+  String get themeColorFill => '填充';
+
+  @override
+  String get themeColorHairline => '分隔线';
+
+  @override
+  String get themeColorInk => '正文文字';
+
+  @override
+  String get themeColorIn => '收入';
+
+  @override
+  String get themeColorOut => '支出';
+
+  @override
+  String get themeColorTransfer => '转账';
+
+  @override
+  String get themeColorError => '错误';
+
+  @override
+  String get themePresetDefault => '墨蓝';
+
+  @override
+  String get themePresetGraphite => '石墨';
+
+  @override
+  String get themePresetPine => '松绿';
+
+  @override
+  String get themePresetIndigo => '靛蓝';
+
+  @override
+  String get themePresetViolet => '紫罗兰';
+
+  @override
+  String get themePresetClay => '陶土';
+
+  @override
+  String get themePresetWine => '酒红';
+
+  @override
+  String get themePresetMidnight => '午夜';
+
+  @override
+  String get themeStudioDynamicOn => '正在跟随系统配色';
+
+  @override
+  String get themeStudioDynamicOff => '关闭系统配色，改用我的配色';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
