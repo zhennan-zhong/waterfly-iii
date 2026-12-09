@@ -90,7 +90,8 @@ You can also opt in to the (open) beta channel at Google Play [here](https://pla
 
 ## Screenshots
 
-*All made with a Google Pixel 8, showing Waterfly III v1.0.0*
+> The images below are the **upstream v1.0.0** captures (Google Pixel 8) and no longer match this fork's interface —
+> they are kept only for reference. Screenshots of the redesign will replace them once captured on device.
 
 |Dashboard|Transactions|Transaction Filters|
 | :-: | :-: | :-: |
