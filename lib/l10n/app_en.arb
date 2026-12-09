@@ -851,6 +851,10 @@
     "@homeTransactionsDialogFilterDateRange": {
         "description": "Label for the date range dropdown (all, last year, last month, last 30 days etc)"
     },
+    "homeTransactionsDialogFilterTagsAll": "<All Tags>",
+    "@homeTransactionsDialogFilterTagsAll": {
+        "description": "Shown in the tag field when no tag is selected, i.e. transactions with any tag"
+    },
     "homeTransactionsDialogFilterFutureTransactions": "Show future transactions",
     "@homeTransactionsDialogFilterFutureTransactions": {
         "description": "Setting to show future transactions"

@@ -360,6 +360,21 @@ class _TransactionPageState extends State<TransactionPage>
     }
   }
 
+  /// 保存按钮的可用条件，和 onPressed 里的校验保持同一套：账户、类型、标题。
+  /// 以前按钮一直是实心的，点了才弹 snackbar 说「缺标题」，等于让用户白点一次。
+  bool get _canSave {
+    if (_savingInProgress) {
+      return false;
+    }
+    if (_tx.ownAccountID == null || _tx.type == .swaggerGeneratedUnknown) {
+      return false;
+    }
+    return _tx.groupTitleTC.text.trim().isNotEmpty ||
+        _tx.splits.any(
+          (TransactionSplitState split) => split.titleTC.text.trim().isNotEmpty,
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     log.finest(() => "build()");
@@ -369,136 +384,142 @@ class _TransactionPageState extends State<TransactionPage>
         TransactionDeleteButton(transactionId: widget.transaction?.id),
         const SizedBox(width: 8),
       ],
-      FilledButton(
-        onPressed: _savingInProgress
-            ? null
-            : () async {
-                final ScaffoldMessengerState msg = ScaffoldMessenger.of(
-                  context,
-                );
-                final NavigatorState nav = Navigator.of(context);
-                final FireflyIii api = context.read<FireflyService>().api;
-                final AuthUser? user = context.read<FireflyService>().user;
-                final TransStock? stock = context
-                    .read<FireflyService>()
-                    .transStock;
-
-                // Sanity checks
-                String? error;
-
-                if (_tx.ownAccountID == null) {
-                  error = S.of(context).transactionErrorNoAssetAccount;
-                }
-                if (_tx.groupTitleTC.text.isEmpty &&
-                    _tx.splits.first.titleTC.text.isEmpty) {
-                  error = S.of(context).transactionErrorTitle;
-                }
-                if (user == null || stock == null) {
-                  error = S.of(context).errorAPIUnavailable;
-                }
-                if (_tx.type == .swaggerGeneratedUnknown) {
-                  error = S.of(context).transactionErrorNoAccounts;
-                }
-                if (error != null) {
-                  msg.showSnackBar(
-                    SnackBar(content: Text(error), behavior: .floating),
+      ListenableBuilder(
+        listenable: Listenable.merge(<Listenable>[
+          _tx.groupTitleTC,
+          for (final TransactionSplitState split in _tx.splits) split.titleTC,
+        ]),
+        builder: (BuildContext context, Widget? _) => FilledButton(
+          onPressed: !_canSave
+              ? null
+              : () async {
+                  final ScaffoldMessengerState msg = ScaffoldMessenger.of(
+                    context,
                   );
-                  return;
-                }
-                // Do stuff
-                setState(() {
-                  _savingInProgress = true;
-                });
-                // Fires calculation of text fields
-                FocusScope.of(context).unfocus();
+                  final NavigatorState nav = Navigator.of(context);
+                  final FireflyIii api = context.read<FireflyService>().api;
+                  final AuthUser? user = context.read<FireflyService>().user;
+                  final TransStock? stock = context
+                      .read<FireflyService>()
+                      .transStock;
 
-                late final TransactionRead newTX;
+                  // Sanity checks
+                  String? error;
 
-                try {
-                  newTX = await _tx.save(api, user!);
-                } catch (e, stack) {
-                  log.severe("Failed to save transaction", e, stack);
-                  error = e.toString();
-                  if (error.isEmpty) {
-                    error = (context.mounted
-                        ? S.of(context).errorUnknown
-                        : "[nocontext] Unknown error.");
+                  if (_tx.ownAccountID == null) {
+                    error = S.of(context).transactionErrorNoAssetAccount;
                   }
-                  msg.showSnackBar(
-                    SnackBar(content: Text(error), behavior: .floating),
-                  );
+                  if (_tx.groupTitleTC.text.isEmpty &&
+                      _tx.splits.first.titleTC.text.isEmpty) {
+                    error = S.of(context).transactionErrorTitle;
+                  }
+                  if (user == null || stock == null) {
+                    error = S.of(context).errorAPIUnavailable;
+                  }
+                  if (_tx.type == .swaggerGeneratedUnknown) {
+                    error = S.of(context).transactionErrorNoAccounts;
+                  }
+                  if (error != null) {
+                    msg.showSnackBar(
+                      SnackBar(content: Text(error), behavior: .floating),
+                    );
+                    return;
+                  }
+                  // Do stuff
                   setState(() {
-                    _savingInProgress = false;
+                    _savingInProgress = true;
                   });
-                  return;
-                }
+                  // Fires calculation of text fields
+                  FocusScope.of(context).unfocus();
 
-                final String? historyEntryId =
-                    widget.notification?.historyEntryId;
-                if (historyEntryId != null) {
+                  late final TransactionRead newTX;
+
                   try {
-                    final bool linked =
-                        await linkNotificationTransactionHistory(
-                          historyEntryId: historyEntryId,
-                          transactionId: newTX.id,
+                    newTX = await _tx.save(api, user!);
+                  } catch (e, stack) {
+                    log.severe("Failed to save transaction", e, stack);
+                    error = e.toString();
+                    if (error.isEmpty) {
+                      error = (context.mounted
+                          ? S.of(context).errorUnknown
+                          : "[nocontext] Unknown error.");
+                    }
+                    msg.showSnackBar(
+                      SnackBar(content: Text(error), behavior: .floating),
+                    );
+                    setState(() {
+                      _savingInProgress = false;
+                    });
+                    return;
+                  }
+
+                  final String? historyEntryId =
+                      widget.notification?.historyEntryId;
+                  if (historyEntryId != null) {
+                    try {
+                      final bool linked =
+                          await linkNotificationTransactionHistory(
+                            historyEntryId: historyEntryId,
+                            transactionId: newTX.id,
+                          );
+                      if (!linked) {
+                        log.warning(
+                          'Could not link transaction ${newTX.id} to notification history $historyEntryId because the history entry is unavailable.',
                         );
-                    if (!linked) {
+                      }
+                    } catch (error, stackTrace) {
                       log.warning(
-                        'Could not link transaction ${newTX.id} to notification history $historyEntryId because the history entry is unavailable.',
+                        'Could not link transaction ${newTX.id} to notification history $historyEntryId.',
+                        error,
+                        stackTrace,
                       );
                     }
-                  } catch (error, stackTrace) {
-                    log.warning(
-                      'Could not link transaction ${newTX.id} to notification history $historyEntryId.',
-                      error,
-                      stackTrace,
+                  }
+
+                  // Update stock
+                  await stock!.setTransaction(newTX);
+
+                  // Done saving
+                  setState(() => _savingInProgress = false);
+
+                  if (nav.canPop()) {
+                    // Popping true means that the TX list will be refreshed.
+                    // This should only happen if:
+                    // 1. it is a new transaction
+                    // 2. the date has been changed (changing the order of the TX list)
+                    nav.pop(
+                      widget.transaction == null ||
+                          _tx.date !=
+                              _tzHandler.sTime(
+                                widget
+                                    .transaction!
+                                    .attributes
+                                    .transactions
+                                    .first
+                                    .date,
+                              ),
+                    );
+                  } else {
+                    // Launched from notification
+                    // https://stackoverflow.com/questions/45109557/flutter-how-to-programmatically-exit-the-app
+                    await SystemChannels.platform.invokeMethod(
+                      'SystemNavigator.pop',
+                    );
+                    await nav.pushReplacement(
+                      MaterialPageRoute<bool>(
+                        builder: (BuildContext context) => const NavPage(),
+                      ),
                     );
                   }
-                }
-
-                // Update stock
-                await stock!.setTransaction(newTX);
-
-                // Done saving
-                setState(() => _savingInProgress = false);
-
-                if (nav.canPop()) {
-                  // Popping true means that the TX list will be refreshed.
-                  // This should only happen if:
-                  // 1. it is a new transaction
-                  // 2. the date has been changed (changing the order of the TX list)
-                  nav.pop(
-                    widget.transaction == null ||
-                        _tx.date !=
-                            _tzHandler.sTime(
-                              widget
-                                  .transaction!
-                                  .attributes
-                                  .transactions
-                                  .first
-                                  .date,
-                            ),
-                  );
-                } else {
-                  // Launched from notification
-                  // https://stackoverflow.com/questions/45109557/flutter-how-to-programmatically-exit-the-app
-                  await SystemChannels.platform.invokeMethod(
-                    'SystemNavigator.pop',
-                  );
-                  await nav.pushReplacement(
-                    MaterialPageRoute<bool>(
-                      builder: (BuildContext context) => const NavPage(),
-                    ),
-                  );
-                }
-              },
-        child: _savingInProgress
-            ? const SizedBox(
-                width: 25,
-                height: 25,
-                child: CircularProgressIndicator(strokeWidth: 3),
-              )
-            : Text(MaterialLocalizations.of(context).saveButtonLabel),
+                },
+          child: _savingInProgress
+              ? const SizedBox(
+                  width: 25,
+                  height: 25,
+                  child: CircularProgressIndicator(strokeWidth: 3),
+                )
+              : Text(MaterialLocalizations.of(context).saveButtonLabel),
+        ),
       ),
       const SizedBox(width: 16),
     ];

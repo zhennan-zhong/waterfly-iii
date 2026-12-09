@@ -319,18 +319,30 @@ class _BillsPageState extends State<BillsPage>
               children: <Widget>[
                 Container(
                   decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
+                    color: context.cSurface,
                     borderRadius: const .only(
                       bottomRight: .circular(12),
                       bottomLeft: .circular(12),
                     ),
                   ),
                   child: Column(
-                    children: groupedBills[groupName]!
-                        .map((BillRead bill) => _billRowBuilder(bill))
-                        .toList(),
+                    children: <Widget>[
+                      for (
+                        int i = 0;
+                        i < groupedBills[groupName]!.length;
+                        i++
+                      ) ...<Widget>[
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            thickness: 1,
+                            indent: 16,
+                            endIndent: 16,
+                            color: context.cHairline,
+                          ),
+                        _billRowBuilder(groupedBills[groupName]![i]),
+                      ],
+                    ],
                   ),
                 ),
               ],
@@ -345,12 +357,8 @@ class _BillsPageState extends State<BillsPage>
     return OpenContainer(
       openBuilder: (BuildContext context, Function closedContainer) =>
           BillDetails(bill: bill),
-      openColor: _billsLayout == .list
-          ? Theme.of(context).cardColor
-          : Theme.of(context).colorScheme.surfaceContainerHighest,
-      closedColor: _billsLayout == .list
-          ? Theme.of(context).cardColor
-          : Theme.of(context).colorScheme.surfaceContainerHighest,
+      openColor: context.cSurface,
+      closedColor: context.cSurface,
       closedShape: RoundedRectangleBorder(
         borderRadius: _billsLayout == .list
             ? const .only(topLeft: .circular(16), bottomLeft: .circular(16))

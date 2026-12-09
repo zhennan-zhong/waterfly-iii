@@ -848,6 +848,10 @@
     "@homeTransactionsDialogFilterDateRange": {
         "description": "Label for the date range dropdown (all, last year, last month, last 30 days etc)"
     },
+    "homeTransactionsDialogFilterTagsAll": "<全部标签>",
+    "@homeTransactionsDialogFilterTagsAll": {
+        "description": "Shown in the tag field when no tag is selected, i.e. transactions with any tag"
+    },
     "homeTransactionsDialogFilterFutureTransactions": "显示未来交易",
     "@homeTransactionsDialogFilterFutureTransactions": {
         "description": "Setting to show future transactions"

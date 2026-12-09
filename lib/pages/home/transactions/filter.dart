@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:waterflyiii/auth.dart';
 import 'package:waterflyiii/design/tokens.dart';
+import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
 import 'package:waterflyiii/pages/transaction/tags.dart';
@@ -84,6 +85,7 @@ class FilterData {
     this.categories,
     this.budgets,
     this.bills,
+    this.tags,
   );
 
   final List<AccountRead> accounts;
@@ -91,6 +93,7 @@ class FilterData {
   final List<CategoryRead> categories;
   final List<BudgetRead> budgets;
   final List<BillRead> bills;
+  final List<TagRead> tags;
 }
 
 class FilterDialog extends StatelessWidget {
@@ -107,18 +110,21 @@ class FilterDialog extends StatelessWidget {
       Response<CategoryArray> respCats,
       Response<BudgetArray> respBudgets,
       Response<BillArray> respBills,
+      Response<TagArray> respTags,
     ) = await (
       api.v1AccountsGet(type: .assetAccount),
       api.v1CurrenciesGet(),
       api.v1CategoriesGet(),
       api.v1BudgetsGet(),
       api.v1BillsGet(),
+      api.v1TagsGet(),
     ).wait;
     apiThrowErrorIfEmpty(respAccounts, context.mounted ? context : null);
     apiThrowErrorIfEmpty(respCurrencies, context.mounted ? context : null);
     apiThrowErrorIfEmpty(respCats, context.mounted ? context : null);
     apiThrowErrorIfEmpty(respBudgets, context.mounted ? context : null);
     apiThrowErrorIfEmpty(respBills, context.mounted ? context : null);
+    apiThrowErrorIfEmpty(respTags, context.mounted ? context : null);
 
     return FilterData(
       respAccounts.body!.data,
@@ -126,6 +132,7 @@ class FilterDialog extends StatelessWidget {
       respCats.body!.data,
       respBudgets.body!.data,
       respBills.body!.data,
+      respTags.body!.data,
     );
   }
 
@@ -174,7 +181,7 @@ class FilterDialog extends StatelessWidget {
           },
         ),
       ],
-      content: SingleChildScrollView(
+      content: _FilterScrollArea(
         child: Column(
           mainAxisSize: .min,
           children: <Widget>[
@@ -573,14 +580,13 @@ class FilterDialog extends StatelessWidget {
                       child.add(const SizedBox(height: 12));
 
                       // Tag Select
-                      final TextEditingController tagsTextController =
-                          TextEditingController();
                       filters.tags ??= Tags();
                       child.add(
-                        TransactionTags(
-                          textController: tagsTextController,
-                          tagsController: filters.tags!,
-                          enableAdd: false,
+                        _TagMultiSelect(
+                          available: snapshot.data!.tags
+                              .map((TagRead e) => e.attributes.tag)
+                              .toList(),
+                          selected: filters.tags!,
                         ),
                       );
                       child.add(const SizedBox(height: 12));
@@ -626,5 +632,131 @@ class FilterDialog extends StatelessWidget {
       case .all:
         return S.of(context).generalDateRangeAll;
     }
+  }
+}
+
+/// 标签筛选：一个能多选的展开菜单，和上面那些单选的 DropdownMenu 长得一致。
+/// 之前直接嵌 TransactionTags，空标签时它只渲染一行灰色占位文字「标签」，
+/// 看着就像标题下面被裁空了。
+class _TagMultiSelect extends StatefulWidget {
+  const _TagMultiSelect({required this.available, required this.selected});
+
+  final List<String> available;
+  final Tags selected;
+
+  @override
+  State<_TagMultiSelect> createState() => _TagMultiSelectState();
+}
+
+class _TagMultiSelectState extends State<_TagMultiSelect> {
+  @override
+  Widget build(BuildContext context) {
+    final List<String> selected = widget.selected.tags;
+    final bool any = selected.isNotEmpty;
+    final String summary = any
+        ? selected.join("、")
+        : S.of(context).homeTransactionsDialogFilterTagsAll;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) => MenuAnchor(
+        animated: true,
+        crossAxisUnconstrained: false,
+        style: MenuStyle(
+          fixedSize: WidgetStatePropertyAll<Size>(
+            Size.fromWidth(constraints.maxWidth),
+          ),
+          maximumSize: const WidgetStatePropertyAll<Size>(
+            Size(double.infinity, 320),
+          ),
+        ),
+        menuChildren: <Widget>[
+          if (widget.available.isEmpty)
+            MenuItemButton(
+              onPressed: null,
+              child: Text(S.of(context).homeTransactionsDialogFilterTagsAll),
+            ),
+          for (final String tag in widget.available)
+            CheckboxMenuButton(
+              value: selected.containsIgnoreCase(tag),
+              closeOnActivate: false,
+              onChanged: (bool? value) {
+                setState(() {
+                  if (value ?? false) {
+                    widget.selected.add(tag);
+                  } else {
+                    widget.selected.remove(tag);
+                  }
+                });
+              },
+              child: Text(tag),
+            ),
+        ],
+        builder:
+            (BuildContext context, MenuController controller, Widget? child) =>
+                InkWell(
+                  onTap: () => controller.isOpen
+                      ? controller.close()
+                      : controller.open(),
+                  borderRadius: BorderRadius.circular(context.rControl),
+                  child: InputDecorator(
+                    decoration: context.fieldDecoration(
+                      label: S.of(context).transactionFormLabelTags,
+                      icon: const Icon(Icons.bookmark_outline),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            summary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.rowValueStyle(
+                              color: any ? context.cInk : context.cInkDisabled,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.arrow_drop_down),
+                      ],
+                    ),
+                  ),
+                ),
+      ),
+    );
+  }
+}
+
+/// 筛选内容放不进一屏（8 个字段），加上常显滚动条，让人一眼看出下面还有
+/// 内容，而不是以为「标签」那一行被按钮栏压住了。
+class _FilterScrollArea extends StatefulWidget {
+  const _FilterScrollArea({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FilterScrollArea> createState() => _FilterScrollAreaState();
+}
+
+class _FilterScrollAreaState extends State<_FilterScrollArea> {
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scrollbar(
+      controller: _controller,
+      thumbVisibility: true,
+      thickness: 4,
+      radius: const Radius.circular(2),
+      child: SingleChildScrollView(
+        controller: _controller,
+        padding: const EdgeInsets.only(right: 6, bottom: 4),
+        child: widget.child,
+      ),
+    );
   }
 }

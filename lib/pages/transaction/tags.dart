@@ -43,6 +43,7 @@ class TransactionTags extends StatefulWidget {
     required this.tagsController,
     this.enableAdd = true,
     this.interactable = true,
+    this.emptyLabel,
   });
 
   final TextEditingController textController;
@@ -50,6 +51,10 @@ class TransactionTags extends StatefulWidget {
   final bool enableAdd;
 
   final bool interactable;
+
+  /// 没有选中标签时显示的占位文字，默认就是字段名「标签」。
+  /// 筛选对话框里空标签代表「全部」，所以那里要换成别的文案。
+  final String? emptyLabel;
 
   @override
   State<TransactionTags> createState() => _TransactionTagsState();
@@ -68,7 +73,7 @@ class _TransactionTagsState extends State<TransactionTags> {
         child: tags.isEmpty
             // 空态：占位文字就是「标签」，不再是浮动 label + 填充框。
             ? Text(
-                S.of(context).transactionFormLabelTags,
+                widget.emptyLabel ?? S.of(context).transactionFormLabelTags,
                 style: context.rowValueStyle(color: context.cInkDisabled),
               )
             : Wrap(
