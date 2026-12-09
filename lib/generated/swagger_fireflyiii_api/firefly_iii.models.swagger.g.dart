@@ -1580,11 +1580,15 @@ Map<String, dynamic> _$AccountUpdateToJson(AccountUpdate instance) =>
 ArrayEntryWithCurrencyAndSum _$ArrayEntryWithCurrencyAndSumFromJson(
   Map<String, dynamic> json,
 ) => ArrayEntryWithCurrencyAndSum(
-  currencyId: json['currency_id'] as String?,
+  // Firefly III is inconsistent here: /budget-limits serialises currency_id as
+  // a string ("23"), while /budgets serialises it as a number (23). A plain
+  // `as String?` cast therefore throws on /budgets, so coerce instead.
+  currencyId: json['currency_id']?.toString(),
   currencyCode: json['currency_code'] as String?,
   currencySymbol: json['currency_symbol'] as String?,
   currencyDecimalPlaces: (json['currency_decimal_places'] as num?)?.toInt(),
-  sum: json['sum'] as String?,
+  // `sum` is normally a string, but be defensive about numeric zero values.
+  sum: json['sum']?.toString(),
 );
 
 Map<String, dynamic> _$ArrayEntryWithCurrencyAndSumToJson(

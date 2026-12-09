@@ -23,6 +23,9 @@ Interface redesign, branch `local-ui`:
   transaction rows, transparent plot areas on the Syncfusion charts.
 - **Firefly III compatibility** — piggy bank creation sends both `accounts[].account_id` and
   `transaction_currency_id`, which Firefly III 6.x validates, instead of the `accounts[].id` form.
+  Budget progress uses `/budgets?start&end` for the per-budget spent amount, because `/budget-limits`
+  returns the sum of *all* budgets for every limit of the same period in Firefly III 6.4; the generated
+  `ArrayEntryWithCurrencyAndSum` parser also accepts the numeric `currency_id` that `/budgets` returns.
 - **Localization** — missing Chinese strings added, alongside the existing translations.
 
 Builds in this fork use domestic mirrors (Aliyun Maven, Tencent Gradle) and relaxed network timeouts so they work behind the
