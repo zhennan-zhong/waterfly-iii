@@ -148,7 +148,7 @@ class _HomeTransactionsState extends State<HomeTransactions>
                   _filters.currency = oldFilters.currency;
                   _filters.text = oldFilters.text;
                   _filters.bill = oldFilters.bill;
-                  _filters.tags = oldFilters.tags;
+                  _filters.tag = oldFilters.tag;
 
                   return;
                 }
@@ -219,7 +219,7 @@ class _HomeTransactionsState extends State<HomeTransactions>
         _filters.category = widget.filters!.category;
         _filters.budget = widget.filters!.budget;
         _filters.bill = widget.filters!.bill;
-        _filters.tags = widget.filters!.tags;
+        _filters.tag = widget.filters!.tag;
         _filters.updateFilters();
       }
 
@@ -286,10 +286,8 @@ class _HomeTransactionsState extends State<HomeTransactions>
               ? "has_no_bill:true $query"
               : "bill_is:\"${_filters.bill!.attributes.name}\" $query";
         }
-        if (_filters.tags != null) {
-          for (String tag in _filters.tags!.tags) {
-            query = "tag_is:\"$tag\" $query";
-          }
+        if (_filters.tag != null) {
+          query = "tag_is:\"${_filters.tag!.attributes.tag}\" $query";
         }
         query =
             "date_after:${DateFormat('yyyy-MM-dd', 'en_US').format(startDate)} $query";

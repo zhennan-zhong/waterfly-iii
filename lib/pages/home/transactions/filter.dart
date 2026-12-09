@@ -6,10 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:waterflyiii/auth.dart';
 import 'package:waterflyiii/design/tokens.dart';
-import 'package:waterflyiii/extensions.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
-import 'package:waterflyiii/pages/transaction/tags.dart';
 import 'package:waterflyiii/settings.dart';
 
 final Logger log = Logger("Pages.Home.Transaction.Filter");
@@ -22,7 +20,7 @@ class TransactionFilters with ChangeNotifier {
     this.category,
     this.budget,
     this.bill,
-    this.tags,
+    this.tag,
   });
 
   AccountRead? account;
@@ -31,7 +29,7 @@ class TransactionFilters with ChangeNotifier {
   CategoryRead? category;
   BudgetRead? budget;
   BillRead? bill;
-  Tags? tags = Tags();
+  TagRead? tag;
 
   bool _hasFilters = false;
   bool get hasFilters => _hasFilters;
@@ -44,7 +42,7 @@ class TransactionFilters with ChangeNotifier {
         category != null ||
         budget != null ||
         bill != null ||
-        (tags?.tags.isNotEmpty ?? false);
+        tag != null;
     log.finest(() => "notify TransactionFilters, filters? $hasFilters");
     notifyListeners();
   }
@@ -56,7 +54,7 @@ class TransactionFilters with ChangeNotifier {
     CategoryRead? category,
     BudgetRead? budget,
     BillRead? bill,
-    Tags? tags,
+    TagRead? tag,
   }) => TransactionFilters(
     account: account ?? this.account,
     text: text ?? this.text,
@@ -64,7 +62,7 @@ class TransactionFilters with ChangeNotifier {
     category: category ?? this.category,
     budget: budget ?? this.budget,
     bill: bill ?? this.bill,
-    tags: tags ?? this.tags,
+    tag: tag ?? this.tag,
   );
 
   void reset() {
@@ -74,7 +72,7 @@ class TransactionFilters with ChangeNotifier {
     category = null;
     budget = null;
     bill = null;
-    tags = Tags();
+    tag = null;
   }
 }
 
@@ -580,13 +578,46 @@ class FilterDialog extends StatelessWidget {
                       child.add(const SizedBox(height: 12));
 
                       // Tag Select
-                      filters.tags ??= Tags();
+                      final List<DropdownMenuEntry<TagRead>> tagOptions =
+                          <DropdownMenuEntry<TagRead>>[
+                            DropdownMenuEntry<TagRead>(
+                              value: const TagRead(
+                                id: "0",
+                                type: "dummy",
+                                attributes: TagModel(tag: ""),
+                                links: ObjectLink(),
+                              ),
+                              label: S
+                                  .of(context)
+                                  .homeTransactionsDialogFilterTagsAll,
+                            ),
+                          ];
+                      TagRead? currentTag = tagOptions.first.value;
+                      for (TagRead e in snapshot.data!.tags) {
+                        tagOptions.add(
+                          DropdownMenuEntry<TagRead>(
+                            value: e,
+                            label: e.attributes.tag,
+                          ),
+                        );
+                        if (filters.tag?.id == e.id) {
+                          currentTag = e;
+                        }
+                      }
                       child.add(
-                        _TagMultiSelect(
-                          available: snapshot.data!.tags
-                              .map((TagRead e) => e.attributes.tag)
-                              .toList(),
-                          selected: filters.tags!,
+                        DropdownMenu<TagRead>(
+                          initialSelection: currentTag,
+                          leadingIcon: const Icon(Icons.bookmark_outline),
+                          label: Text(S.of(context).transactionFormLabelTags),
+                          dropdownMenuEntries: tagOptions,
+                          onSelected: (TagRead? tag) {
+                            if ((tag?.id ?? "0") == "0") {
+                              filters.tag = null;
+                            } else {
+                              filters.tag = tag;
+                            }
+                          },
+                          width: inputWidth,
                         ),
                       );
                       child.add(const SizedBox(height: 12));
@@ -632,115 +663,6 @@ class FilterDialog extends StatelessWidget {
       case .all:
         return S.of(context).generalDateRangeAll;
     }
-  }
-}
-
-/// 标签筛选：一个能多选的展开菜单，和上面那些单选的 DropdownMenu 长得一致。
-/// 之前直接嵌 TransactionTags，空标签时它只渲染一行灰色占位文字「标签」，
-/// 看着就像标题下面被裁空了。
-class _TagMultiSelect extends StatefulWidget {
-  const _TagMultiSelect({required this.available, required this.selected});
-
-  final List<String> available;
-  final Tags selected;
-
-  @override
-  State<_TagMultiSelect> createState() => _TagMultiSelectState();
-}
-
-class _TagMultiSelectState extends State<_TagMultiSelect> {
-  @override
-  Widget build(BuildContext context) {
-    final List<String> selected = widget.selected.tags;
-    final String summary = selected.isEmpty
-        ? S.of(context).homeTransactionsDialogFilterTagsAll
-        : selected.join("、");
-
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) => MenuAnchor(
-        animated: true,
-        crossAxisUnconstrained: false,
-        style: MenuStyle(
-          fixedSize: WidgetStatePropertyAll<Size>(
-            Size.fromWidth(constraints.maxWidth),
-          ),
-          maximumSize: const WidgetStatePropertyAll<Size>(
-            Size(double.infinity, 320),
-          ),
-        ),
-        menuChildren: <Widget>[
-          if (widget.available.isEmpty)
-            MenuItemButton(
-              onPressed: null,
-              child: Text(S.of(context).homeTransactionsDialogFilterTagsAll),
-            ),
-          for (final String tag in widget.available)
-            CheckboxMenuButton(
-              value: selected.containsIgnoreCase(tag),
-              closeOnActivate: false,
-              onChanged: (bool? value) {
-                setState(() {
-                  if (value ?? false) {
-                    widget.selected.add(tag);
-                  } else {
-                    widget.selected.remove(tag);
-                  }
-                });
-              },
-              child: Text(tag),
-            ),
-        ],
-        builder:
-            (BuildContext context, MenuController controller, Widget? child) =>
-                InkWell(
-                  onTap: () => controller.isOpen
-                      ? controller.close()
-                      : controller.open(),
-                  borderRadius: BorderRadius.circular(context.rControl),
-                  // 手搓成和 DropdownMenu 一样的排版：小标签在上一行、图标与
-                  // 取值同一行、无底色。之前套了 fieldDecoration，是灰底 + 标签
-                  // 压在框内，和上面的下拉框完全不是一套。
-                  child: Padding(
-                    // 顶部 8：让标签落在和上面几行标签相同的视觉节奏上
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Padding(
-                          // 12 = 与上面几行标签同一竖线（图标左缘 +4）
-                          padding: const EdgeInsets.only(left: 12, bottom: 2),
-                          child: Text(
-                            S.of(context).transactionFormLabelTags,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: context.cInkSecondary),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: Row(
-                            children: <Widget>[
-                              const Icon(Icons.bookmark_outline),
-                              const SizedBox(width: 20),
-                              Expanded(
-                                child: Text(
-                                  summary,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: context.rowValueStyle(),
-                                ),
-                              ),
-                              const Icon(Icons.arrow_drop_down),
-                              const SizedBox(width: 12),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-      ),
-    );
   }
 }
 
