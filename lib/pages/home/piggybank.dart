@@ -354,7 +354,13 @@ class _HomePiggybankState extends State<HomePiggybank>
                 groupHeader ?? const SizedBox.shrink(),
                 ListTile(
                   title: Text(piggy.attributes.name),
-                  subtitle: Text(subtitle),
+                  // 右侧金额 + 百分比占了不少宽度，账号名一旦折行会把整行
+                  // 撑成三行（截图里「卡」被挤到下一行）。截断比折行干净。
+                  subtitle: Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   shape: const RoundedRectangleBorder(
                     borderRadius: .only(
                       topLeft: .circular(16),
@@ -435,8 +441,17 @@ class _HomePiggybankState extends State<HomePiggybank>
                   },
                 ),
                 piggy.attributes.percentage != null
-                    ? LinearProgressIndicator(
-                        value: piggy.attributes.percentage! / 100,
+                    ? Padding(
+                        // 原来进度条是 ListTile 的兄弟节点、直接铺满整行宽度，
+                        // 无内缩无圆角，看起来像一条 4dp 的分隔线。
+                        padding: const .fromLTRB(16, 0, 16, 14),
+                        child: ClipRRect(
+                          borderRadius: .circular(2),
+                          child: LinearProgressIndicator(
+                            value: piggy.attributes.percentage! / 100,
+                            minHeight: 4,
+                          ),
+                        ),
                       )
                     : const Divider(height: 0),
               ],

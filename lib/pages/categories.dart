@@ -488,14 +488,23 @@ class CategoryLine extends StatelessWidget {
                                 ),
                           ),
                           if (!excluded)
-                            _percentTag(
-                              context,
-                              NumberFormat.percentPattern().format(
-                                totalBalance < 0
+                            Builder(
+                              builder: (BuildContext context) {
+                                final double ratio = totalBalance < 0
                                     ? cs.sumSpent / totalSpent
-                                    : cs.sumEarned / totalEarned,
-                              ),
-                              color: context.balanceColor(totalBalance),
+                                    : cs.sumEarned / totalEarned;
+                                // 160/4808 这类小额占比会被 percentPattern 四舍五入成
+                                // “0%”，看起来像没花钱。小于 1% 时明确写成 <1%。
+                                return _percentTag(
+                                  context,
+                                  ratio > 0 && ratio < 0.0095
+                                      ? "<1%"
+                                      : NumberFormat.percentPattern().format(
+                                          ratio,
+                                        ),
+                                  color: context.balanceColor(totalBalance),
+                                );
+                              },
                             ),
                           if (excluded)
                             _percentTag(

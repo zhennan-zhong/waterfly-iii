@@ -73,16 +73,29 @@ class CategoryChart extends StatelessWidget {
             dataSource: chartData,
             xValueMapper: (LabelAmountChart data, _) => data.label,
             yValueMapper: (LabelAmountChart data, _) => data.amount.abs(),
-            dataLabelMapper: (LabelAmountChart data, _) =>
-                data.amount.abs().toStringAsFixed(0),
+            // 原来画的是绝对金额：细扇区的标签被 Syncfusion 挤到外面，
+            // 引线互相压住（159/15 那一团），粗扇区的灰字又贴在饱和色上看不清。
+            // 改成占比 + 白色字，标签只留在扇区里，图例负责说「是谁」。
+            dataLabelMapper: (LabelAmountChart data, _) {
+              final double total = chartData.fold(
+                0.0,
+                (double sum, LabelAmountChart e) => sum + e.amount.abs(),
+              );
+              if (total <= 0) {
+                return "";
+              }
+              final double pct = data.amount.abs() / total * 100;
+              if (pct < 0.5) {
+                return "";
+              }
+              return pct < 1 ? "<1%" : "${pct.round()}%";
+            },
             dataLabelSettings: DataLabelSettings(
               isVisible: !SettingsProvider.isPrivacyMode,
+              labelPosition: ChartDataLabelPosition.inside,
               textStyle: Theme.of(context).textTheme.labelSmall!.copyWith(
-                fontWeight: .normal,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              connectorLineSettings: ConnectorLineSettings(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: .w600,
+                color: Colors.white,
               ),
             ),
             onPointTap: (ChartPointDetails pid) {

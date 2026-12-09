@@ -181,6 +181,9 @@ class _HomeMainState extends State<HomeMain>
             'en_US',
           ).format(now.copyWith(month: now.month - 3)),
           end: DateFormat('yyyy-MM-dd', 'en_US').format(now),
+          // 不带 preselected 时 Firefly III 直接返回空数组，卡片就只剩一张
+          // 空网格（X 轴退化成 Syncfusion 的默认范围）。必须显式要全部账户。
+          preselected: .all,
           period: .value_1d,
         );
     apiThrowErrorIfEmpty(respChartData, mounted ? context : null);
