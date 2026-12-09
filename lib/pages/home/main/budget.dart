@@ -92,16 +92,14 @@ class BudgetList extends StatelessWidget {
               Color lineColor = Theme.of(
                 context,
               ).extension<TransactionColors>()!.positiveColor!;
-              Color? bgColor;
-              double value = spent / available;
+              final double value = (spent / available).clamp(0.0, 1.0);
               if (spent > available) {
+                // 超支：整条填满红色。原实现用 `value % 1` 只画出溢出的那几个
+                // 百分点（102% 就是 2%），剩下的轨道又被涂成绿色 positive，
+                // 结果超支的行看起来反而像「一切正常」。
                 lineColor = Theme.of(
                   context,
                 ).extension<TransactionColors>()!.negativeColor!;
-                bgColor = Theme.of(
-                  context,
-                ).extension<TransactionColors>()!.positiveColor;
-                value = value % 1;
               }
 
               if (widgets.isNotEmpty) {
@@ -186,11 +184,12 @@ class BudgetList extends StatelessWidget {
               );
               stackWidgets.add(
                 Positioned.fill(
-                  top: 20, // Height of Row() with text
-                  bottom: 4,
+                  // 文字行 20dp 之后留 2dp 呼吸位：原来条子紧贴字底，
+                  // 满格时看着像给金额划了条下划线。
+                  top: 22,
+                  bottom: 2,
                   child: LinearProgressIndicator(
                     color: lineColor,
-                    backgroundColor: bgColor,
                     value: value,
                   ),
                 ),
@@ -206,13 +205,15 @@ class BudgetList extends StatelessWidget {
                         (BuildContext context, BoxConstraints constraints) =>
                             Stack(
                               children: <Widget>[
-                                // Row + ProgressIndicator + Bottom Padding
-                                const SizedBox(height: 20 + 4 + 4),
+                                // 文字行 20 + 间隙 2 + 进度条 4 + 底部 2
+                                const SizedBox(height: 28),
                                 ...stackWidgets,
                                 Positioned(
                                   left: constraints.biggest.width * passedDays,
-                                  top: 16,
-                                  bottom: 0,
+                                  // 只压住进度条，不再伸进文字区，
+                                  // 否则这根「今天」刻度会划到金额上。
+                                  top: 21,
+                                  bottom: 1,
                                   width: 3,
                                   child: Container(
                                     color: (spent / available > passedDays)
