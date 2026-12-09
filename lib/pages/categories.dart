@@ -488,47 +488,20 @@ class CategoryLine extends StatelessWidget {
                                 ),
                           ),
                           if (!excluded)
-                            ActionChip(
-                              label: Text(
-                                excluded
-                                    ? "Excluded"
-                                    : NumberFormat.percentPattern().format(
-                                        totalBalance < 0
-                                            ? cs.sumSpent / totalSpent
-                                            : cs.sumEarned / totalEarned,
-                                      ),
+                            _percentTag(
+                              context,
+                              NumberFormat.percentPattern().format(
+                                totalBalance < 0
+                                    ? cs.sumSpent / totalSpent
+                                    : cs.sumEarned / totalEarned,
                               ),
-                              labelStyle: Theme.of(
-                                context,
-                              ).textTheme.labelLarge,
-                              labelPadding: const .symmetric(
-                                horizontal: 2,
-                                vertical: -4,
-                              ),
-                              padding: const .symmetric(
-                                horizontal: 2,
-                                vertical: -4,
-                              ),
-                              side: BorderSide(
-                                color: context.balanceColor(totalBalance),
-                              ),
+                              color: context.balanceColor(totalBalance),
                             ),
-                          // Completely separate due to different paddings
-                          if (excluded) const SizedBox(width: 6),
                           if (excluded)
-                            ActionChip(
-                              label: Text(S.of(context).categorySumExcluded),
-                              labelStyle: Theme.of(
-                                context,
-                              ).textTheme.labelLarge,
-                              labelPadding: const .symmetric(
-                                horizontal: 4,
-                                vertical: -4,
-                              ),
-                              padding: const .symmetric(
-                                horizontal: 4,
-                                vertical: -4,
-                              ),
+                            _percentTag(
+                              context,
+                              S.of(context).categorySumExcluded,
+                              color: Theme.of(context).disabledColor,
                             ),
                         ],
                       ),
@@ -586,3 +559,28 @@ class CategoryLine extends StatelessWidget {
     );
   }
 }
+
+/// 百分比标签：填充底 + 同色字，不用描边胶囊。
+/// 描边会让它读成一个「可点的按钮」，而它其实是这一行的数据注脚。
+Widget _percentTag(
+  BuildContext context,
+  String text, {
+  required Color color,
+}) => Container(
+  margin: const EdgeInsets.only(left: 8),
+  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+  decoration: BoxDecoration(
+    color: color.withValues(alpha: 0.10),
+    borderRadius: BorderRadius.circular(6),
+  ),
+  child: Text(
+    text,
+    style: TextStyle(
+      fontSize: 12,
+      height: 16 / 12,
+      fontWeight: FontWeight.w600,
+      color: color,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    ),
+  ),
+);

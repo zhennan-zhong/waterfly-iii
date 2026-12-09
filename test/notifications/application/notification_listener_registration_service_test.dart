@@ -8,6 +8,7 @@ class _RegistrationGateway implements NotificationListenerRegistrationGateway {
   int accessChecks = 0;
   int permissionRequests = 0;
   int initializations = 0;
+  int restarts = 0;
   NotificationListenerEntryPoint? callback;
 
   @override
@@ -31,6 +32,11 @@ class _RegistrationGateway implements NotificationListenerRegistrationGateway {
   Future<void> requestPermissionsIfDenied() async {
     permissionRequests += 1;
   }
+
+  @override
+  Future<void> restart() async {
+    restarts += 1;
+  }
 }
 
 void main() {
@@ -49,7 +55,7 @@ void main() {
     expect(gateway.initializations, 0);
   });
 
-  test('waits for notification access before initializing', () async {
+  test('registers callback before access is granted (#900)', () async {
     final _RegistrationGateway gateway = _RegistrationGateway()
       ..accessGranted = false;
     final NotificationListenerRegistrationService service =
@@ -59,14 +65,16 @@ void main() {
         );
 
     expect(await service.ensureRegistered(), isFalse);
-    expect(gateway.permissionRequests, 0);
-    expect(gateway.initializations, 0);
+    expect(gateway.permissionRequests, 1);
+    expect(gateway.initializations, 1);
+    expect(gateway.restarts, 0);
 
     gateway.accessGranted = true;
 
     expect(await service.ensureRegistered(), isTrue);
     expect(gateway.permissionRequests, 1);
     expect(gateway.initializations, 1);
+    expect(gateway.restarts, 1);
   });
 
   test('registers the callback only once after access is granted', () async {
@@ -83,8 +91,9 @@ void main() {
     gateway.callback!();
 
     expect(gateway.accessChecks, 1);
-    expect(gateway.permissionRequests, 1);
+    expect(gateway.permissionRequests, 0);
     expect(gateway.initializations, 1);
+    expect(gateway.restarts, 1);
     expect(callbackInvocations, 1);
   });
 

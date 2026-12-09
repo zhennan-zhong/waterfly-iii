@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:waterflyiii/auth.dart';
+import 'package:waterflyiii/design/tokens.dart';
 import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
 import 'package:waterflyiii/settings.dart';
@@ -184,10 +185,9 @@ class _CategoryAddEditDialogState extends State<CategoryAddEditDialog> {
               width: inputWidth,
               child: TextFormField(
                 controller: titleController,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.title),
-                  border: const OutlineInputBorder(),
-                  labelText: S.of(context).categoryFormLabelName,
+                decoration: context.fieldDecoration(
+                  label: S.of(context).categoryFormLabelName,
+                  icon: const Icon(Icons.title),
                 ),
               ),
             ),
@@ -196,10 +196,9 @@ class _CategoryAddEditDialogState extends State<CategoryAddEditDialog> {
               width: inputWidth,
               child: TextFormField(
                 controller: notesController,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.description),
-                  border: const OutlineInputBorder(),
-                  labelText: S.of(context).transactionFormLabelNotes,
+                decoration: context.fieldDecoration(
+                  label: S.of(context).transactionFormLabelNotes,
+                  icon: const Icon(Icons.description),
                 ),
                 enabled: loaded == true || widget.category == null,
                 minLines: 1,

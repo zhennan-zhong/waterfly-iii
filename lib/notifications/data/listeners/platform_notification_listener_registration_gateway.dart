@@ -22,4 +22,11 @@ class PlatformNotificationListenerRegistrationGateway
   @override
   Future<void> initialize(NotificationListenerEntryPoint callback) =>
       NotificationServicePlugin.instance.initialize(callback);
+
+  @override
+  Future<void> restart() async {
+    final NotificationServicePlugin plugin = NotificationServicePlugin.instance;
+    await plugin.stopService();
+    await plugin.startService();
+  }
 }
