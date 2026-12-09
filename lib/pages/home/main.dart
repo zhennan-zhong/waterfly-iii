@@ -394,7 +394,8 @@ class _HomeMainState extends State<HomeMain>
       Response<BudgetArray> respBudgetInfos,
       Response<BudgetLimitArray> respBudgets,
     ) = await (
-      api.v1BudgetsGet(),
+      // 必须带 start/end：不带的话 spent 是全时段累计，不是本月。
+      api.v1BudgetsGet(start: start, end: end),
       api.v1BudgetLimitsGet(start: start, end: end),
     ).wait;
     apiThrowErrorIfEmpty(respBudgetInfos, mounted ? context : null);
@@ -402,6 +403,28 @@ class _HomeMainState extends State<HomeMain>
 
     for (BudgetRead budget in respBudgetInfos.body!.data) {
       budgetInfos[budget.id] = budget.attributes;
+    }
+
+    // Firefly III 6.4 的 /budget-limits 有个聚合问题：同一时间段内只要存在
+    // 多条限额，每一条返回的 spent 都是「所有预算之和」，而不是它自己的。
+    // 结果就是预算卡上四行显示同一个已用金额，全部爆表变红。
+    // /budgets?start&end 的 spent 是按预算算的，用它覆盖即可；
+    // 服务端若本来就返回正确值，这一步等价于原地赋值。
+    for (int i = 0; i < respBudgets.body!.data.length; i++) {
+      final BudgetLimitRead limit = respBudgets.body!.data[i];
+      final BudgetProperties? info = budgetInfos[limit.attributes.budgetId];
+      if (info == null) {
+        continue;
+      }
+      final Map<String, dynamic> js = limit.toJson();
+      final Map<String, dynamic> attrs =
+          js['attributes'] as Map<String, dynamic>;
+      attrs['spent'] =
+          info.spent
+              ?.map((ArrayEntryWithCurrencyAndSum e) => e.toJson())
+              .toList() ??
+          <dynamic>[];
+      respBudgets.body!.data[i] = BudgetLimitRead.fromJson(js);
     }
 
     respBudgets.body!.data.sort((BudgetLimitRead a, BudgetLimitRead b) {
