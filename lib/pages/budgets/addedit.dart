@@ -60,7 +60,10 @@ class _BudgetAddEditPageState extends State<BudgetAddEditPage> {
         return (DateTime(now.year, 1, 1), DateTime(now.year, 12, 31));
       case "monthly":
       default:
-        return (DateTime(now.year, now.month, 1), DateTime(now.year, now.month + 1, 0));
+        return (
+          DateTime(now.year, now.month, 1),
+          DateTime(now.year, now.month + 1, 0),
+        );
     }
   }
 
@@ -155,44 +158,46 @@ class _BudgetAddEditPageState extends State<BudgetAddEditPage> {
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
-              decoration: context.fieldDecoration(
-                label: S.of(context).formLabelName,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.title,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(label: S.of(context).formLabelName)
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.title,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
             TextFormField(
               controller: _amount,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: context.fieldDecoration(
-                label: S.of(context).generalBalance,
-                hint: "0.00",
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.payments_outlined,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(
+                    label: S.of(context).generalBalance,
+                    hint: "0.00",
+                  )
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.payments_outlined,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
             DropdownButtonFormField<String>(
               initialValue: _period,
               isExpanded: true,
-              decoration: context.fieldDecoration(
-                label: S.of(context).formLabelPeriod,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.repeat,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(label: S.of(context).formLabelPeriod)
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.repeat,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
               items: _periods
                   .map(
                     (String p) => DropdownMenuItem<String>(
@@ -215,15 +220,17 @@ class _BudgetAddEditPageState extends State<BudgetAddEditPage> {
               controller: _notes,
               minLines: 1,
               maxLines: 4,
-              decoration: context.fieldDecoration(
-                label: S.of(context).transactionFormLabelNotes,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.description,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(
+                    label: S.of(context).transactionFormLabelNotes,
+                  )
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.description,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
           ],
         ),

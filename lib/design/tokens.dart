@@ -81,7 +81,8 @@ class Tok {
     double? radius,
   }) {
     final ThemePalette p =
-        palette ?? (dark ? ThemePalette.defaultDark : ThemePalette.defaultLight);
+        palette ??
+        (dark ? ThemePalette.defaultDark : ThemePalette.defaultLight);
     final Color fillColor = p.fill;
     final Color primaryColor = p.primary;
     final Color errorColor = p.error;
@@ -98,10 +99,7 @@ class Tok {
     return InputDecorationTheme(
       filled: true,
       fillColor: fillColor,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 14,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       border: border(null),
       enabledBorder: border(null),
       disabledBorder: border(null),
@@ -181,11 +179,8 @@ extension TokColors on BuildContext {
     fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
   );
 
-  TextStyle captionStyle({Color? color}) => TextStyle(
-    fontSize: 13,
-    height: 18 / 13,
-    color: color ?? cInkTertiary,
-  );
+  TextStyle captionStyle({Color? color}) =>
+      TextStyle(fontSize: 13, height: 18 / 13, color: color ?? cInkTertiary);
 
   /// 全 App 统一的输入框外观：浅填充 + 12 圆角 + 无描边。
   ///

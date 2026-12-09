@@ -257,22 +257,24 @@ class _TagDialogState extends State<TagDialog> {
                           icon: const Icon(Icons.bookmark_add),
                         )
                         .copyWith(
-                      suffixIcon: (showAddTag && widget.enableAdd)
-                          ? Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                end: 12.0,
-                              ),
-                              child: IconButton(
-                                icon: const Icon(Icons.add),
-                                onPressed: () => _newTagSubmitted(
-                                  setAlertState,
-                                  allTags,
-                                  _newTagTextController.text,
-                                ),
-                                tooltip: S.of(context).transactionDialogTagsAdd,
-                              ),
-                            )
-                          : null,
+                          suffixIcon: (showAddTag && widget.enableAdd)
+                              ? Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: 12.0,
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(Icons.add),
+                                    onPressed: () => _newTagSubmitted(
+                                      setAlertState,
+                                      allTags,
+                                      _newTagTextController.text,
+                                    ),
+                                    tooltip: S
+                                        .of(context)
+                                        .transactionDialogTagsAdd,
+                                  ),
+                                )
+                              : null,
                         ),
                   ),
                   const Divider(),

@@ -233,11 +233,7 @@ class _TransactionHeaderSectionState extends State<TransactionHeaderSection> {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: <Widget>[
-            Icon(
-              Icons.schedule,
-              size: 18,
-              color: context.cInkSecondary,
-            ),
+            Icon(Icons.schedule, size: 18, color: context.cInkSecondary),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -251,11 +247,7 @@ class _TransactionHeaderSectionState extends State<TransactionHeaderSection> {
               style: context.rowValueStyle(color: context.cInkSecondary),
             ),
             const SizedBox(width: 6),
-            Icon(
-              Icons.chevron_right,
-              size: 18,
-              color: context.cInkDisabled,
-            ),
+            Icon(Icons.chevron_right, size: 18, color: context.cInkDisabled),
           ],
         ),
       ),

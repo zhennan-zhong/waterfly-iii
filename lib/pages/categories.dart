@@ -562,25 +562,22 @@ class CategoryLine extends StatelessWidget {
 
 /// 百分比标签：填充底 + 同色字，不用描边胶囊。
 /// 描边会让它读成一个「可点的按钮」，而它其实是这一行的数据注脚。
-Widget _percentTag(
-  BuildContext context,
-  String text, {
-  required Color color,
-}) => Container(
-  margin: const EdgeInsets.only(left: 8),
-  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-  decoration: BoxDecoration(
-    color: color.withValues(alpha: 0.10),
-    borderRadius: BorderRadius.circular(6),
-  ),
-  child: Text(
-    text,
-    style: TextStyle(
-      fontSize: 12,
-      height: 16 / 12,
-      fontWeight: FontWeight.w600,
-      color: color,
-      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-    ),
-  ),
-);
+Widget _percentTag(BuildContext context, String text, {required Color color}) =>
+    Container(
+      margin: const EdgeInsets.only(left: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12,
+          height: 16 / 12,
+          fontWeight: FontWeight.w600,
+          color: color,
+          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        ),
+      ),
+    );

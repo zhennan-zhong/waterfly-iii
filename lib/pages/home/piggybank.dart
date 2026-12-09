@@ -92,7 +92,10 @@ class _HomePiggybankState extends State<HomePiggybank>
   }
 
   /// 长按存钱罐 → 删除。只删罐子本身，已经发生的交易不受影响。
-  Future<void> _deletePiggy(BuildContext rowContext, PiggyBankRead piggy) async {
+  Future<void> _deletePiggy(
+    BuildContext rowContext,
+    PiggyBankRead piggy,
+  ) async {
     final bool? ok = await showDialog<bool>(
       context: rowContext,
       builder: (BuildContext context) => DeletionConfirmDialog(

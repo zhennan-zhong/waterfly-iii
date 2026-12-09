@@ -620,7 +620,8 @@ class _TransactionPageState extends State<TransactionPage>
                 disabled:
                     _savingInProgress ||
                     (_tx.reconciled && _tx.initiallyReconciled) ||
-                    _commonSourceTC.text == "<${S.of(context).generalMultiple}>",
+                    _commonSourceTC.text ==
+                        "<${S.of(context).generalMultiple}>",
               ),
             ),
             Padding(
@@ -1082,40 +1083,35 @@ class TransactionCategory extends StatelessWidget {
       labelIcon: Icons.assignment,
       textController: textController,
       focusNode: focusNode,
-            optionsBuilder: (TextEditingValue textEditingValue) async {
-              try {
-                unawaited(fetchOp?.cancel());
+      optionsBuilder: (TextEditingValue textEditingValue) async {
+        try {
+          unawaited(fetchOp?.cancel());
 
-                final FireflyIii api = context.read<FireflyService>().api;
-                fetchOp =
-                    CancelableOperation<
-                      Response<AutocompleteCategoryArray>
-                    >.fromFuture(
-                      api.v1AutocompleteCategoriesGet(
-                        query: textEditingValue.text,
-                      ),
-                    );
-                final Response<AutocompleteCategoryArray>? response =
-                    await fetchOp?.valueOrCancellation();
-                if (response == null) {
-                  // Cancelled
-                  return const Iterable<String>.empty();
-                }
-                apiThrowErrorIfEmpty(
-                  response,
-                  context.mounted ? context : null,
-                );
+          final FireflyIii api = context.read<FireflyService>().api;
+          fetchOp =
+              CancelableOperation<
+                Response<AutocompleteCategoryArray>
+              >.fromFuture(
+                api.v1AutocompleteCategoriesGet(query: textEditingValue.text),
+              );
+          final Response<AutocompleteCategoryArray>? response = await fetchOp
+              ?.valueOrCancellation();
+          if (response == null) {
+            // Cancelled
+            return const Iterable<String>.empty();
+          }
+          apiThrowErrorIfEmpty(response, context.mounted ? context : null);
 
-                return response.body!.map((AutocompleteCategory e) => e.name);
-              } catch (e, stackTrace) {
-                log.severe(
-                  "Error while fetching autocomplete from API",
-                  e,
-                  stackTrace,
-                );
-                return const Iterable<String>.empty();
-              }
-            },
+          return response.body!.map((AutocompleteCategory e) => e.name);
+        } catch (e, stackTrace) {
+          log.severe(
+            "Error while fetching autocomplete from API",
+            e,
+            stackTrace,
+          );
+          return const Iterable<String>.empty();
+        }
+      },
     );
   }
 }
@@ -1193,47 +1189,43 @@ class _TransactionBudgetState extends State<TransactionBudget> {
       labelIcon: Icons.payments,
       textController: widget.textController,
       focusNode: widget.focusNode,
-            errorText: _budgetId == null
-                ? S.of(context).transactionErrorInvalidBudget
-                : null,
-            errorIconOnly: true,
-            displayStringForOption: (AutocompleteBudget option) => option.name,
-            onSelected: (AutocompleteBudget option) {
-              setState(() {
-                _budgetId = option.id;
-              });
-            },
-            optionsBuilder: (TextEditingValue textEditingValue) async {
-              try {
-                unawaited(fetchOp?.cancel());
+      errorText: _budgetId == null
+          ? S.of(context).transactionErrorInvalidBudget
+          : null,
+      errorIconOnly: true,
+      displayStringForOption: (AutocompleteBudget option) => option.name,
+      onSelected: (AutocompleteBudget option) {
+        setState(() {
+          _budgetId = option.id;
+        });
+      },
+      optionsBuilder: (TextEditingValue textEditingValue) async {
+        try {
+          unawaited(fetchOp?.cancel());
 
-                final FireflyIii api = context.read<FireflyService>().api;
-                fetchOp =
-                    CancelableOperation<
-                      Response<AutocompleteBudgetArray>
-                    >.fromFuture(
-                      api.v1AutocompleteBudgetsGet(
-                        query: textEditingValue.text,
-                      ),
-                    );
-                final Response<AutocompleteBudgetArray>? response =
-                    await fetchOp?.valueOrCancellation();
-                if (response == null) {
-                  // Cancelled
-                  return const Iterable<AutocompleteBudget>.empty();
-                }
-                apiThrowErrorIfEmpty(response, mounted ? context : null);
+          final FireflyIii api = context.read<FireflyService>().api;
+          fetchOp =
+              CancelableOperation<Response<AutocompleteBudgetArray>>.fromFuture(
+                api.v1AutocompleteBudgetsGet(query: textEditingValue.text),
+              );
+          final Response<AutocompleteBudgetArray>? response = await fetchOp
+              ?.valueOrCancellation();
+          if (response == null) {
+            // Cancelled
+            return const Iterable<AutocompleteBudget>.empty();
+          }
+          apiThrowErrorIfEmpty(response, mounted ? context : null);
 
-                return response.body!;
-              } catch (e, stackTrace) {
-                log.severe(
-                  "Error while fetching autocomplete from API",
-                  e,
-                  stackTrace,
-                );
-                return const Iterable<AutocompleteBudget>.empty();
-              }
-            },
+          return response.body!;
+        } catch (e, stackTrace) {
+          log.severe(
+            "Error while fetching autocomplete from API",
+            e,
+            stackTrace,
+          );
+          return const Iterable<AutocompleteBudget>.empty();
+        }
+      },
     );
   }
 }

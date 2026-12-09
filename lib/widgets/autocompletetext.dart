@@ -155,7 +155,11 @@ class _AutoCompleteTextState<T extends Object>
                                         color: context.cInk,
                                       ))
                                   .copyWith(color: context.cInkDisabled),
-                          suffixIcon: _buildSuffix(context, textEditingController, focusNode),
+                          suffixIcon: _buildSuffix(
+                            context,
+                            textEditingController,
+                            focusNode,
+                          ),
                           errorText: widget.errorText,
                           errorStyle: widget.errorIconOnly
                               ? const TextStyle(fontSize: 0)
@@ -165,15 +169,21 @@ class _AutoCompleteTextState<T extends Object>
                           // 设计稿：选择类字段不用描边输入框，改用浅填充 + 12 圆角，
                           // 靠“有值/占位”与右侧图标区分状态，避免整页都是框。
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(context.rControl),
+                            borderRadius: BorderRadius.circular(
+                              context.rControl,
+                            ),
                             borderSide: BorderSide.none,
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(context.rControl),
+                            borderRadius: BorderRadius.circular(
+                              context.rControl,
+                            ),
                             borderSide: BorderSide.none,
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(context.rControl),
+                            borderRadius: BorderRadius.circular(
+                              context.rControl,
+                            ),
                             borderSide: BorderSide(
                               color: context.cPrimary,
                               width: 1.5,

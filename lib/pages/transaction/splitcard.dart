@@ -137,7 +137,8 @@ class TransactionSplitCard extends StatelessWidget {
             controller: (split.foreignCurrency != null)
                 ? split.foreignAmountTC
                 : split.localAmountTC,
-            hintText: split.foreignCurrency?.zero() ?? split.localCurrency.zero(),
+            hintText:
+                split.foreignCurrency?.zero() ?? split.localCurrency.zero(),
             decimals:
                 split.foreignCurrency?.attributes.decimalPlaces ??
                 split.localCurrency.attributes.decimalPlaces ??
@@ -238,11 +239,10 @@ class TransactionSplitCard extends StatelessWidget {
     );
   }
 
-  Widget _hairline(BuildContext context) =>
-      Padding(
-        padding: const EdgeInsets.only(left: 48),
-        child: Container(height: 1, color: context.cHairline),
-      );
+  Widget _hairline(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 48),
+    child: Container(height: 1, color: context.cHairline),
+  );
 
   // ── 卡片底部工具行 ───────────────────────────────────────────
   Widget _actionToolbar(BuildContext context) {
@@ -302,8 +302,7 @@ class TransactionSplitCard extends StatelessWidget {
               onPressed: saving || readOnly
                   ? null
                   : () {
-                      if (!tx.showSplitSourceAccounts &&
-                          tx.type == .deposit) {
+                      if (!tx.showSplitSourceAccounts && tx.type == .deposit) {
                         split.sourceAccountTC.text = "";
                       } else {
                         split.destinationAccountTC.text = "";
@@ -339,7 +338,11 @@ class TransactionSplitCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(selected ? (selectedIcon ?? icon) : icon, size: 20, color: fg),
+              Icon(
+                selected ? (selectedIcon ?? icon) : icon,
+                size: 20,
+                color: fg,
+              ),
               const SizedBox(height: 2),
               Text(
                 label,
@@ -383,8 +386,9 @@ class TransactionSplitCard extends StatelessWidget {
   Future<void> _pickCurrency(BuildContext context) async {
     CurrencyRead? newCurrency = await showDialog<CurrencyRead>(
       context: context,
-      builder: (BuildContext context) =>
-          CurrencyDialog(currentCurrency: split.foreignCurrency ?? split.localCurrency),
+      builder: (BuildContext context) => CurrencyDialog(
+        currentCurrency: split.foreignCurrency ?? split.localCurrency,
+      ),
     );
     if (newCurrency == null) {
       return;
@@ -457,14 +461,16 @@ class TransactionSplitCard extends StatelessWidget {
 
           final FireflyIii api = context.read<FireflyService>().api;
           fetchOp =
-              CancelableOperation<Response<AutocompleteAccountArray>>.fromFuture(
+              CancelableOperation<
+                Response<AutocompleteAccountArray>
+              >.fromFuture(
                 api.v1AutocompleteAccountsGet(
                   query: textEditingValue.text,
                   types: tx.destinationAccountType.allowedOpposingTypes(false),
                 ),
               );
-          final Response<AutocompleteAccountArray>? response =
-              await fetchOp?.valueOrCancellation();
+          final Response<AutocompleteAccountArray>? response = await fetchOp
+              ?.valueOrCancellation();
           if (response == null) {
             // Cancelled
             return const Iterable<AutocompleteAccount>.empty();
@@ -473,7 +479,11 @@ class TransactionSplitCard extends StatelessWidget {
 
           return response.body!;
         } catch (e, stackTrace) {
-          log.severe("Error while fetching autocomplete from API", e, stackTrace);
+          log.severe(
+            "Error while fetching autocomplete from API",
+            e,
+            stackTrace,
+          );
           return const Iterable<AutocompleteAccount>.empty();
         }
       },
@@ -503,14 +513,16 @@ class TransactionSplitCard extends StatelessWidget {
         try {
           final FireflyIii api = context.read<FireflyService>().api;
           fetchOp =
-              CancelableOperation<Response<AutocompleteAccountArray>>.fromFuture(
+              CancelableOperation<
+                Response<AutocompleteAccountArray>
+              >.fromFuture(
                 api.v1AutocompleteAccountsGet(
                   query: textEditingValue.text,
                   types: tx.sourceAccountType.allowedOpposingTypes(true),
                 ),
               );
-          final Response<AutocompleteAccountArray>? response =
-              await fetchOp?.valueOrCancellation();
+          final Response<AutocompleteAccountArray>? response = await fetchOp
+              ?.valueOrCancellation();
           if (response == null) {
             // Cancelled
             return const Iterable<AutocompleteAccount>.empty();
@@ -519,7 +531,11 @@ class TransactionSplitCard extends StatelessWidget {
 
           return response.body!;
         } catch (e, stackTrace) {
-          log.severe("Error while fetching autocomplete from API", e, stackTrace);
+          log.severe(
+            "Error while fetching autocomplete from API",
+            e,
+            stackTrace,
+          );
           return const Iterable<AutocompleteAccount>.empty();
         }
       },

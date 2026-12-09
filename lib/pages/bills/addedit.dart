@@ -123,44 +123,46 @@ class _BillAddEditPageState extends State<BillAddEditPage> {
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
-              decoration: context.fieldDecoration(
-                label: S.of(context).formLabelName,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.title,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(label: S.of(context).formLabelName)
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.title,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
             TextFormField(
               controller: _amount,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: context.fieldDecoration(
-                label: S.of(context).generalBalance,
-                hint: "0.00",
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.receipt_long_outlined,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(
+                    label: S.of(context).generalBalance,
+                    hint: "0.00",
+                  )
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.receipt_long_outlined,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
             DropdownButtonFormField<BillRepeatFrequency>(
               initialValue: _freq,
               isExpanded: true,
-              decoration: context.fieldDecoration(
-                label: S.of(context).formLabelRepeat,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.repeat,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(label: S.of(context).formLabelRepeat)
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.repeat,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
               items: _frequencies
                   .map(
                     (BillRepeatFrequency f) =>
@@ -207,15 +209,17 @@ class _BillAddEditPageState extends State<BillAddEditPage> {
               controller: _notes,
               minLines: 1,
               maxLines: 4,
-              decoration: context.fieldDecoration(
-                label: S.of(context).transactionFormLabelNotes,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.description,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(
+                    label: S.of(context).transactionFormLabelNotes,
+                  )
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.description,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
           ],
         ),

@@ -115,11 +115,7 @@ class _PiggyBankAddEditPageState extends State<PiggyBankAddEditPage> {
       final CurrencyRead currency = svc.defaultCurrency;
       final Object idValue = int.tryParse(_accountId!) ?? _accountId!;
       final Uri uri = user.host.replace(
-        pathSegments: <String>[
-          ...user.host.pathSegments,
-          "v1",
-          "piggy-banks",
-        ],
+        pathSegments: <String>[...user.host.pathSegments, "v1", "piggy-banks"],
       );
       final Map<String, dynamic> body = <String, dynamic>{
         "name": name,
@@ -132,8 +128,7 @@ class _PiggyBankAddEditPageState extends State<PiggyBankAddEditPage> {
         // 顶层 account_id 是 5.x 的写法，6.x 用 accounts 数组；
         // 一起给，老版本不会被多余字段卡住，新版本直接忽略。
         "account_id": idValue,
-        "transaction_currency_id":
-            int.tryParse(currency.id) ?? currency.id,
+        "transaction_currency_id": int.tryParse(currency.id) ?? currency.id,
         "transaction_currency_code": currency.attributes.code,
         "accounts": <Map<String, dynamic>>[
           <String, dynamic>{
@@ -192,31 +187,33 @@ class _PiggyBankAddEditPageState extends State<PiggyBankAddEditPage> {
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
-              decoration: context.fieldDecoration(
-                label: S.of(context).formLabelName,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.title,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(label: S.of(context).formLabelName)
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.title,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
             TextFormField(
               controller: _target,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: context.fieldDecoration(
-                label: S.of(context).formLabelTargetAmount,
-                hint: "0.00",
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.savings_outlined,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(
+                    label: S.of(context).formLabelTargetAmount,
+                    hint: "0.00",
+                  )
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.savings_outlined,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
             DropdownButtonFormField<String>(
               // 账户是异步拉的：加载完成时换一次 key，让表单字段用新的
@@ -224,21 +221,26 @@ class _PiggyBankAddEditPageState extends State<PiggyBankAddEditPage> {
               key: ValueKey<bool>(_loadingAccounts),
               initialValue: _accountId,
               isExpanded: true,
-              decoration: context.fieldDecoration(
-                label: S.of(context).generalAccount,
-                hint: _loadingAccounts ? "…" : null,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.account_balance_outlined,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(
+                    label: S.of(context).generalAccount,
+                    hint: _loadingAccounts ? "…" : null,
+                  )
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.account_balance_outlined,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
               items: _accounts
                   .map(
                     (AccountRead a) => DropdownMenuItem<String>(
                       value: a.id,
-                      child: Text(a.attributes.name, overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        a.attributes.name,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   )
                   .toList(),
@@ -275,15 +277,17 @@ class _PiggyBankAddEditPageState extends State<PiggyBankAddEditPage> {
               controller: _notes,
               minLines: 1,
               maxLines: 4,
-              decoration: context.fieldDecoration(
-                label: S.of(context).transactionFormLabelNotes,
-              ).copyWith(
-                prefixIcon: Icon(
-                  Icons.description,
-                  size: 20,
-                  color: context.cInkTertiary,
-                ),
-              ),
+              decoration: context
+                  .fieldDecoration(
+                    label: S.of(context).transactionFormLabelNotes,
+                  )
+                  .copyWith(
+                    prefixIcon: Icon(
+                      Icons.description,
+                      size: 20,
+                      color: context.cInkTertiary,
+                    ),
+                  ),
             ),
           ],
         ),

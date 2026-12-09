@@ -126,18 +126,18 @@ class ThemePalette {
   // ── 派生色 ────────────────────────────────────────────
 
   /// 主色底上的文字：按亮度自动黑白，避免浅色主题下白字看不清。
-  Color get onPrimary =>
-      primary.computeLuminance() > 0.55 ? const Color(0xFF101418) : Colors.white;
+  Color get onPrimary => primary.computeLuminance() > 0.55
+      ? const Color(0xFF101418)
+      : Colors.white;
 
   Color get primaryPressed => _shiftLightness(primary, -0.08);
 
   /// 主色浅容器：浅色下是把主色稀释成 10%，深色下不能"稀释"，
   /// 否则会变成一坨灰 —— 改成锁住色相、压低明度。
   Color get primaryContainer => page.computeLuminance() < 0.2
-      ? HSVColor.fromColor(primary)
-            .withValue(0.22)
-            .withSaturation(0.55)
-            .toColor()
+      ? HSVColor.fromColor(
+          primary,
+        ).withValue(0.22).withSaturation(0.55).toColor()
       : Color.lerp(primary, surface, 0.90)!;
 
   Color get onPrimaryContainer => page.computeLuminance() < 0.2
@@ -199,11 +199,7 @@ class ThemePalette {
   /// 只让主色与语义色带一点色相 —— 自动推导最容易翻车的地方就是
   /// 把暗色做成一坨同明度的灰糊，所以阶梯这里不让用户自由发挥。
   ThemePalette deriveDark() {
-    final Color darkPage = Color.lerp(
-      const Color(0xFF0D1015),
-      primary,
-      0.03,
-    )!;
+    final Color darkPage = Color.lerp(const Color(0xFF0D1015), primary, 0.03)!;
     final Color darkSurface = Color.lerp(
       const Color(0xFF191E26),
       primary,
@@ -265,21 +261,22 @@ class ThemePalette {
     );
   }
 
-  static ThemePalette lerp(ThemePalette a, ThemePalette b, double t) => ThemePalette(
-    primary: Color.lerp(a.primary, b.primary, t)!,
-    page: Color.lerp(a.page, b.page, t)!,
-    surface: Color.lerp(a.surface, b.surface, t)!,
-    fill: Color.lerp(a.fill, b.fill, t)!,
-    hairline: Color.lerp(a.hairline, b.hairline, t)!,
-    ink: Color.lerp(a.ink, b.ink, t)!,
-    inkSecondary: Color.lerp(a.inkSecondary, b.inkSecondary, t)!,
-    inkTertiary: Color.lerp(a.inkTertiary, b.inkTertiary, t)!,
-    moneyIn: Color.lerp(a.moneyIn, b.moneyIn, t)!,
-    moneyOut: Color.lerp(a.moneyOut, b.moneyOut, t)!,
-    transfer: Color.lerp(a.transfer, b.transfer, t)!,
-    error: Color.lerp(a.error, b.error, t)!,
-    warn: Color.lerp(a.warn, b.warn, t)!,
-  );
+  static ThemePalette lerp(ThemePalette a, ThemePalette b, double t) =>
+      ThemePalette(
+        primary: Color.lerp(a.primary, b.primary, t)!,
+        page: Color.lerp(a.page, b.page, t)!,
+        surface: Color.lerp(a.surface, b.surface, t)!,
+        fill: Color.lerp(a.fill, b.fill, t)!,
+        hairline: Color.lerp(a.hairline, b.hairline, t)!,
+        ink: Color.lerp(a.ink, b.ink, t)!,
+        inkSecondary: Color.lerp(a.inkSecondary, b.inkSecondary, t)!,
+        inkTertiary: Color.lerp(a.inkTertiary, b.inkTertiary, t)!,
+        moneyIn: Color.lerp(a.moneyIn, b.moneyIn, t)!,
+        moneyOut: Color.lerp(a.moneyOut, b.moneyOut, t)!,
+        transfer: Color.lerp(a.transfer, b.transfer, t)!,
+        error: Color.lerp(a.error, b.error, t)!,
+        warn: Color.lerp(a.warn, b.warn, t)!,
+      );
 }
 
 Color _shiftLightness(Color c, double delta) {
@@ -370,7 +367,10 @@ class AppThemeConfig {
     'radius': radius.storageKey,
   };
 
-  static AppThemeConfig fromJson(Map<String, dynamic> json, {bool builtIn = false}) {
+  static AppThemeConfig fromJson(
+    Map<String, dynamic> json, {
+    bool builtIn = false,
+  }) {
     final Object? lightJson = json['light'];
     return AppThemeConfig(
       id: (json['id'] ?? 'custom').toString(),

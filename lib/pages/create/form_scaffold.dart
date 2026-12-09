@@ -118,9 +118,7 @@ class FormDateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final String text = value == null
         ? (placeholder ?? "")
-        : MaterialLocalizations.of(
-            context,
-          ).formatMediumDate(value!);
+        : MaterialLocalizations.of(context).formatMediumDate(value!);
 
     return InkWell(
       borderRadius: BorderRadius.circular(context.rControl),
@@ -182,7 +180,6 @@ class FormDateField extends StatelessWidget {
     );
   }
 }
-
 
 /// 把失败的 chopper 响应变成一句能看懂的错。
 ///

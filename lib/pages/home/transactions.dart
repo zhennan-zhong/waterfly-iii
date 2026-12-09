@@ -707,9 +707,7 @@ class _HomeTransactionsState extends State<HomeTransactions>
       subtitle.add(TextSpan(text: category));
     }
     if (notes.isNotEmpty) {
-      subtitle.add(
-        TextSpan(text: "\n$notes"),
-      );
+      subtitle.add(TextSpan(text: "\n$notes"));
     }
 
     reconciled = transactions.first.reconciled ?? false;
@@ -839,16 +837,14 @@ class _HomeTransactionsState extends State<HomeTransactions>
                                       .v1TransactionsIdDelete(id: item.id);
                                   if (!resp.isSuccessful) {
                                     if (context.mounted) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                apiErrorText(resp),
-                                              ),
-                                              behavior:
-                                                  SnackBarBehavior.floating,
-                                            ),
-                                          );
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(apiErrorText(resp)),
+                                          behavior: SnackBarBehavior.floating,
+                                        ),
+                                      );
                                     }
                                     return false;
                                   }

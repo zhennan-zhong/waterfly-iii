@@ -200,9 +200,7 @@ Future<Object?> _pumpPage(
           ],
         ),
         home: Scaffold(
-          body: HomeTransactions(
-            filters: TransactionFilters(account: account),
-          ),
+          body: HomeTransactions(filters: TransactionFilters(account: account)),
         ),
       ),
     ),
@@ -218,122 +216,99 @@ void main() {
     tz.setLocalLocation(tz.getLocation('Etc/UTC'));
   });
 
-  final Map<String, List<TransactionRead>> cases = <String, List<TransactionRead>>{
-    "simple withdrawals": <TransactionRead>[
-      _tx("1", <TransactionSplit>[_split(sourceBalanceAfter: "-280.60")]),
-      _tx("2", <TransactionSplit>[_split(amount: "13.00")]),
-    ],
-    "transfer out": <TransactionRead>[
-      _tx(
-        "3",
-        <TransactionSplit>[
-          _split(
-            type: TransactionTypeProperty.transfer,
-            amount: "50.00",
-            destinationId: "5",
-            destinationName: "支付宝",
-          ),
+  final Map<String, List<TransactionRead>> cases =
+      <String, List<TransactionRead>>{
+        "simple withdrawals": <TransactionRead>[
+          _tx("1", <TransactionSplit>[_split(sourceBalanceAfter: "-280.60")]),
+          _tx("2", <TransactionSplit>[_split(amount: "13.00")]),
         ],
-      ),
-    ],
-    "transfer in": <TransactionRead>[
-      _tx(
-        "4",
-        <TransactionSplit>[
-          _split(
-            type: TransactionTypeProperty.transfer,
-            amount: "50.00",
-            sourceId: "5",
-            sourceName: "支付宝",
-            destinationId: accId,
-            destinationName: "中信银行信用卡",
-          ),
+        "transfer out": <TransactionRead>[
+          _tx("3", <TransactionSplit>[
+            _split(
+              type: TransactionTypeProperty.transfer,
+              amount: "50.00",
+              destinationId: "5",
+              destinationName: "支付宝",
+            ),
+          ]),
         ],
-      ),
-    ],
-    "deposit": <TransactionRead>[
-      _tx(
-        "5",
-        <TransactionSplit>[
-          _split(
-            type: TransactionTypeProperty.deposit,
-            sourceId: "5",
-            sourceName: "工资",
-            destinationId: accId,
-            destinationName: "中信银行信用卡",
-          ),
+        "transfer in": <TransactionRead>[
+          _tx("4", <TransactionSplit>[
+            _split(
+              type: TransactionTypeProperty.transfer,
+              amount: "50.00",
+              sourceId: "5",
+              sourceName: "支付宝",
+              destinationId: accId,
+              destinationName: "中信银行信用卡",
+            ),
+          ]),
         ],
-      ),
-    ],
-    "opening balance": <TransactionRead>[
-      _tx(
-        "6",
-        <TransactionSplit>[
-          _split(
-            type: TransactionTypeProperty.openingBalance,
-            description: "Opening balance",
-            sourceName: null,
-            destinationName: "中信银行信用卡",
-          ),
+        "deposit": <TransactionRead>[
+          _tx("5", <TransactionSplit>[
+            _split(
+              type: TransactionTypeProperty.deposit,
+              sourceId: "5",
+              sourceName: "工资",
+              destinationId: accId,
+              destinationName: "中信银行信用卡",
+            ),
+          ]),
         ],
-      ),
-    ],
-    "reconciliation": <TransactionRead>[
-      _tx(
-        "7",
-        <TransactionSplit>[
-          _split(
-            type: TransactionTypeProperty.reconciliation,
-            sourceName: "Reconciliation account",
-            sourceType: AccountTypeProperty.reconciliationAccount,
-            destinationName: "中信银行信用卡",
-          ),
+        "opening balance": <TransactionRead>[
+          _tx("6", <TransactionSplit>[
+            _split(
+              type: TransactionTypeProperty.openingBalance,
+              description: "Opening balance",
+              sourceName: null,
+              destinationName: "中信银行信用卡",
+            ),
+          ]),
         ],
-      ),
-    ],
-    "null names": <TransactionRead>[
-      _tx(
-        "8",
-        <TransactionSplit>[
-          _split(sourceName: null, destinationName: null),
+        "reconciliation": <TransactionRead>[
+          _tx("7", <TransactionSplit>[
+            _split(
+              type: TransactionTypeProperty.reconciliation,
+              sourceName: "Reconciliation account",
+              sourceType: AccountTypeProperty.reconciliationAccount,
+              destinationName: "中信银行信用卡",
+            ),
+          ]),
         ],
-      ),
-    ],
-    "foreign currency": <TransactionRead>[
-      _tx(
-        "9",
-        <TransactionSplit>[
-          _split(
-            foreignAmount: "1.15",
-            foreignCurrencySymbol: r"$",
-            foreignCurrencyCode: "USD",
-          ),
+        "null names": <TransactionRead>[
+          _tx("8", <TransactionSplit>[
+            _split(sourceName: null, destinationName: null),
+          ]),
         ],
-      ),
-    ],
-    "empty pc amount": <TransactionRead>[
-      _tx("10", <TransactionSplit>[_split(pcAmount: "")]),
-    ],
-    "tags notes": <TransactionRead>[
-      _tx(
-        "11",
-        <TransactionSplit>[
-          _split(
-            tags: <String>["信用卡", "餐饮"],
-            notes: "一条备注",
-            reconciled: true,
-            category: "餐饮美食",
-          ),
+        "foreign currency": <TransactionRead>[
+          _tx("9", <TransactionSplit>[
+            _split(
+              foreignAmount: "1.15",
+              foreignCurrencySymbol: r"$",
+              foreignCurrencyCode: "USD",
+            ),
+          ]),
         ],
-      ),
-    ],
-    "multiple splits": <TransactionRead>[
-      _tx("12", <TransactionSplit>[
-        _split(sourceName: "A", destinationName: "B"),
-        _split(sourceName: "C", destinationName: "D", category: "其它"),
-      ]),
-    ],
-  };
+        "empty pc amount": <TransactionRead>[
+          _tx("10", <TransactionSplit>[_split(pcAmount: "")]),
+        ],
+        "tags notes": <TransactionRead>[
+          _tx("11", <TransactionSplit>[
+            _split(
+              tags: <String>["信用卡", "餐饮"],
+              notes: "一条备注",
+              reconciled: true,
+              category: "餐饮美食",
+            ),
+          ]),
+        ],
+        "multiple splits": <TransactionRead>[
+          _tx("12", <TransactionSplit>[
+            _split(sourceName: "A", destinationName: "B"),
+            _split(sourceName: "C", destinationName: "D", category: "其它"),
+          ]),
+        ],
+      };
 
   for (final MapEntry<String, List<TransactionRead>> entry in cases.entries) {
     testWidgets("renders account transactions: ${entry.key}", (

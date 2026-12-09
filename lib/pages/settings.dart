@@ -112,8 +112,7 @@ class SettingsPageState extends State<SettingsPage>
           subtitle: Text(context.watch<ThemeProvider>().active.name),
           leading: const CircleAvatar(child: Icon(Icons.palette_outlined)),
           trailing: const Icon(Icons.chevron_right, size: 20),
-          onTap: () =>
-              Navigator.of(context).push(ThemeStudioPage.route()),
+          onTap: () => Navigator.of(context).push(ThemeStudioPage.route()),
         ),
 
         // Lockscreen

@@ -251,10 +251,7 @@ class _ThemeStudioPageState extends State<ThemeStudioPage> {
             ),
             const SizedBox(height: 20),
             _SectionHeader(title: s.themeStudioPresets),
-            _PresetStrip(
-              active: _draft,
-              onPick: _applyPreset,
-            ),
+            _PresetStrip(active: _draft, onPick: _applyPreset),
             const SizedBox(height: 20),
             _SectionHeader(title: s.themeStudioColors),
             _CardBox(
@@ -591,9 +588,7 @@ class _PresetStrip extends StatelessWidget {
                     color: preset.light.page,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: selected
-                          ? context.cPrimary
-                          : context.cHairline,
+                      color: selected ? context.cPrimary : context.cHairline,
                       width: selected ? 2.5 : 1,
                     ),
                   ),
@@ -606,7 +601,11 @@ class _PresetStrip extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: selected
-                        ? Icon(Icons.check, size: 14, color: preset.light.onPrimary)
+                        ? Icon(
+                            Icons.check,
+                            size: 14,
+                            color: preset.light.onPrimary,
+                          )
                         : null,
                   ),
                 ),
@@ -614,7 +613,9 @@ class _PresetStrip extends StatelessWidget {
                 SizedBox(
                   width: 60,
                   child: Text(
-                    preset.builtIn ? _presetLabel(S.of(context), preset) : preset.name,
+                    preset.builtIn
+                        ? _presetLabel(S.of(context), preset)
+                        : preset.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
@@ -768,7 +769,9 @@ class _RadiusPicker extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: r == value ? context.cPrimaryContainer : context.cSurface,
+                  color: r == value
+                      ? context.cPrimaryContainer
+                      : context.cSurface,
                   borderRadius: BorderRadius.circular(context.rControl),
                   border: Border.all(
                     color: r == value ? context.cPrimary : context.cHairline,
@@ -790,7 +793,9 @@ class _RadiusPicker extends StatelessWidget {
                     Text(
                       labels[r]!,
                       style: context.captionStyle(
-                        color: r == value ? context.cPrimary : context.cInkSecondary,
+                        color: r == value
+                            ? context.cPrimary
+                            : context.cInkSecondary,
                       ),
                     ),
                   ],
@@ -852,7 +857,11 @@ class _SavedRow extends StatelessWidget {
                 child: Icon(Icons.check, size: 18, color: context.cPrimary),
               ),
             PopupMenuButton<String>(
-              icon: Icon(Icons.more_horiz, size: 20, color: context.cInkSecondary),
+              icon: Icon(
+                Icons.more_horiz,
+                size: 20,
+                color: context.cInkSecondary,
+              ),
               onSelected: (String value) {
                 if (value == 'rename') {
                   onRename();
@@ -994,8 +1003,7 @@ class _ColorEditorSheetState extends State<_ColorEditorSheet> {
               Color(0xFFFF00FF),
               Color(0xFFFF0000),
             ],
-            onChanged: (double v) =>
-              _push(_hsv.withHue(v)),
+            onChanged: (double v) => _push(_hsv.withHue(v)),
           ),
           _slider(
             label: "S",
@@ -1006,7 +1014,7 @@ class _ColorEditorSheetState extends State<_ColorEditorSheet> {
               _hsv.withSaturation(1).toColor(),
             ],
             onChanged: (double v) =>
-              _push(_hsv.withSaturation(v.clamp(0.0, 1.0).toDouble())),
+                _push(_hsv.withSaturation(v.clamp(0.0, 1.0).toDouble())),
           ),
           _slider(
             label: "V",
@@ -1016,7 +1024,8 @@ class _ColorEditorSheetState extends State<_ColorEditorSheet> {
               _hsv.withValue(0).toColor(),
               _hsv.withValue(1).toColor(),
             ],
-            onChanged: (double v) => _push(_hsv.withValue(v.clamp(0.0, 1.0).toDouble())),
+            onChanged: (double v) =>
+                _push(_hsv.withValue(v.clamp(0.0, 1.0).toDouble())),
           ),
           const SizedBox(height: 8),
           Row(
@@ -1054,10 +1063,7 @@ class _ColorEditorSheetState extends State<_ColorEditorSheet> {
   }) {
     return Row(
       children: <Widget>[
-        SizedBox(
-          width: 16,
-          child: Text(label, style: context.captionStyle()),
-        ),
+        SizedBox(width: 16, child: Text(label, style: context.captionStyle())),
         Expanded(
           child: Stack(
             alignment: Alignment.center,
@@ -1102,7 +1108,6 @@ class _ColorEditorSheetState extends State<_ColorEditorSheet> {
     );
   }
 }
-
 
 /// 动态取色（跟随系统壁纸）开着时，主题配色不会生效。
 /// 不主动提示的话，用户会以为「调色没反应」。

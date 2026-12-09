@@ -350,19 +350,6 @@ class _WaterflyAppState extends State<WaterflyApp> {
 
     return DynamicColorBuilder(
       builder: (ColorScheme? cSchemeDynamicLight, ColorScheme? cSchemeDynamicDark) {
-        // 设计稿色板：以墨蓝为种子，再把关键角色覆盖成精确 hex。
-        // 不用 fromSeed 的默认结果 —— M3 色调算法会把墨蓝洗成通用蓝。
-        final ThemeProvider themes = context.watch<ThemeProvider>();
-        final AppThemeConfig themeConfig = themes.active;
-        final ColorScheme cSchemeLight = _schemeFor(
-          themeConfig.light,
-          .light,
-        );
-        final ColorScheme cSchemeDark = _schemeFor(
-          themeConfig.darkPalette,
-          .dark,
-        );
-
         log.finest(
           () =>
               "has dynamic color? light: ${cSchemeDynamicLight != null}, dark: ${cSchemeDynamicDark != null}",
@@ -405,6 +392,20 @@ class _WaterflyAppState extends State<WaterflyApp> {
           builder: (BuildContext context, _) {
             final SettingsProvider settings = context.watch<SettingsProvider>();
             final FireflyService firefly = context.watch<FireflyService>();
+            // 必须在这里读取：ThemeProvider 由下方的 MultiProvider 提供，
+            // 在外层 build 里 watch 会直接抛 ProviderNotFoundException（白屏）。
+            final ThemeProvider themes = context.watch<ThemeProvider>();
+            final AppThemeConfig themeConfig = themes.active;
+            // 设计稿色板：以墨蓝为种子，再把关键角色覆盖成精确 hex。
+            // 不用 fromSeed 的默认结果 —— M3 色调算法会把墨蓝洗成通用蓝。
+            final ColorScheme cSchemeLight = _schemeFor(
+              themeConfig.light,
+              .light,
+            );
+            final ColorScheme cSchemeDark = _schemeFor(
+              themeConfig.darkPalette,
+              .dark,
+            );
             final bool useDynamicLight =
                 settings.dynamicColors && cSchemeDynamicLight != null;
             final bool useDynamicDark =
@@ -547,9 +548,7 @@ ThemeData _themeData({
       modalBackgroundColor: palette.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(radius.sheet),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(radius.sheet)),
       ),
     ),
     dialogTheme: DialogThemeData(

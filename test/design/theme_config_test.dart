@@ -25,9 +25,18 @@ void main() {
       final ThemePalette dark = ThemePalette.defaultLight.deriveDark();
 
       expect(dark.page.computeLuminance(), lessThan(0.05));
-      expect(dark.surface.computeLuminance(), greaterThan(dark.page.computeLuminance()));
-      expect(dark.fill.computeLuminance(), greaterThan(dark.surface.computeLuminance()));
-      expect(dark.hairline.computeLuminance(), greaterThan(dark.fill.computeLuminance()));
+      expect(
+        dark.surface.computeLuminance(),
+        greaterThan(dark.page.computeLuminance()),
+      );
+      expect(
+        dark.fill.computeLuminance(),
+        greaterThan(dark.surface.computeLuminance()),
+      );
+      expect(
+        dark.hairline.computeLuminance(),
+        greaterThan(dark.fill.computeLuminance()),
+      );
       expect(dark.ink.computeLuminance(), greaterThan(0.7));
     });
 
@@ -37,7 +46,10 @@ void main() {
       );
 
       expect(tinted.primary, const Color(0xFF882233));
-      expect(encodeColor(tinted.page), isNot(encodeColor(ThemePalette.defaultLight.page)));
+      expect(
+        encodeColor(tinted.page),
+        isNot(encodeColor(ThemePalette.defaultLight.page)),
+      );
     });
 
     test('onPrimary picks black text for a light primary', () {
@@ -80,13 +92,13 @@ void main() {
       expect(restored.id, 'custom_1');
       expect(restored.name, 'Mine');
       expect(restored.radius, ThemeRadius.soft);
-      expect(encodeColor(restored.light.primary), encodeColor(source.light.primary));
+      expect(
+        encodeColor(restored.light.primary),
+        encodeColor(source.light.primary),
+      );
       // dark 未显式给出 -> 自动推导
       expect(restored.dark, isNull);
-      expect(
-        restored.darkPalette.page.computeLuminance(),
-        lessThan(0.05),
-      );
+      expect(restored.darkPalette.page.computeLuminance(), lessThan(0.05));
     });
 
     test('broken hex falls back instead of throwing', () {
