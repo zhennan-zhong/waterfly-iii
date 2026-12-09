@@ -701,14 +701,15 @@ class _TagMultiSelectState extends State<_TagMultiSelect> {
                   // 取值同一行、无底色。之前套了 fieldDecoration，是灰底 + 标签
                   // 压在框内，和上面的下拉框完全不是一套。
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    // 顶部 8：让标签落在和上面几行标签相同的视觉节奏上
+                    padding: const EdgeInsets.only(top: 8),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Padding(
-                          // 48 = 左边距 12 + 图标 24 + 间距 12，跟下面取值的起点对齐
-                          padding: const EdgeInsets.only(left: 48, bottom: 2),
+                          // 12 = 与上面几行标签同一竖线（图标左缘 +4）
+                          padding: const EdgeInsets.only(left: 12, bottom: 2),
                           child: Text(
                             S.of(context).transactionFormLabelTags,
                             style: Theme.of(context).textTheme.bodySmall
@@ -716,11 +717,11 @@ class _TagMultiSelectState extends State<_TagMultiSelect> {
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.only(left: 12),
+                          padding: const EdgeInsets.only(left: 8),
                           child: Row(
                             children: <Widget>[
                               const Icon(Icons.bookmark_outline),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 20),
                               Expanded(
                                 child: Text(
                                   summary,
@@ -730,7 +731,7 @@ class _TagMultiSelectState extends State<_TagMultiSelect> {
                                 ),
                               ),
                               const Icon(Icons.arrow_drop_down),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 12),
                             ],
                           ),
                         ),
