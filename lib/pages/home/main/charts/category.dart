@@ -7,7 +7,6 @@ import 'package:waterflyiii/generated/l10n/app_localizations.dart';
 import 'package:waterflyiii/generated/swagger_fireflyiii_api/firefly_iii.swagger.dart';
 import 'package:waterflyiii/pages/home/transactions.dart';
 import 'package:waterflyiii/pages/home/transactions/filter.dart';
-import 'package:waterflyiii/pages/transaction/tags.dart';
 import 'package:waterflyiii/settings.dart';
 import 'package:waterflyiii/widgets/charts.dart';
 
@@ -120,7 +119,14 @@ class CategoryChart extends StatelessWidget {
                     appBar: AppBar(title: Text(category.name!)),
                     body: HomeTransactions(
                       filters: TransactionFilters(
-                        tags: !isTag ? null : Tags(<String>[category.name!]),
+                        tag: !isTag
+                            ? null
+                            : TagRead(
+                                id: category.id!,
+                                type: "filter-tag",
+                                attributes: TagModel(tag: category.name!),
+                                links: const ObjectLink(),
+                              ),
                         category: isTag
                             ? null
                             : CategoryRead(
