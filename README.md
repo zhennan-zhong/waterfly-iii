@@ -1,5 +1,37 @@
 # Waterfly III
 
+> **This is a personal fork.** [zhennan-zhong/waterfly-iii](https://github.com/zhennan-zhong/waterfly-iii) is a fork of
+> [dreautall/waterfly-iii](https://github.com/dreautall/waterfly-iii) that carries a redesigned interface and a handful of
+> extra features, listed below. It is built for personal use and is **not** reviewed or endorsed by, and not affiliated with,
+> the upstream project — the store badges below belong to the official app. Use the upstream release unless you
+> specifically want this build.
+
+## Changes in this fork
+
+Interface redesign, branch `local-ui`:
+
+- **Design system** — a coherent set of layout and color tokens (page / surface / fill / hairline / ink / money colors),
+  52 and 64 dp list rows, tabular figures for all amounts, hairline cards instead of elevation.
+- **Theme studio** — *Settings → Theme studio*. Eight built-in presets, ten freely adjustable color slots (HSV sliders or
+  hex), three corner-radius presets, save / rename / delete your own themes, one-tap restore to the default design.
+  Dark colors are derived from the light palette; the default theme keeps its explicit dark palette.
+- **Create from the phone** — budgets, bills and piggy banks can now be created in the app, each with a dedicated form page
+  (they previously required the web interface).
+- **Delete from the phone** — long-press a budget, bill or piggy bank to delete it, with the confirmation dialog staying
+  open and showing a progress indicator until the request returns; failures surface the server's own error text.
+- **Consistency fixes** — uniform 16 dp spacing between cards on the transaction detail page, unified corner radii on
+  transaction rows, transparent plot areas on the Syncfusion charts.
+- **Firefly III compatibility** — piggy bank creation sends both `accounts[].account_id` and
+  `transaction_currency_id`, which Firefly III 6.x validates, instead of the `accounts[].id` form.
+- **Localization** — missing Chinese strings added, alongside the existing translations.
+
+Builds in this fork use domestic mirrors (Aliyun Maven, Tencent Gradle) and relaxed network timeouts so they work behind the
+GFW:
+
+```sh
+flutter build apk --release --target-platform android-arm64
+```
+
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.dreautall.waterflyiii"><img src=".playstore/GetItOnGooglePlay_Badge_Web_color_English.svg" width="200" /></a>
   <a href="https://f-droid.org/en/packages/com.dreautall.waterflyiii/"><img src=".github/assets/fdroid_get-it-on.svg" width="200" /></a>
