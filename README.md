@@ -21,6 +21,10 @@ Interface redesign, branch `local-ui`:
   open and showing a progress indicator until the request returns; failures surface the server's own error text.
 - **Consistency fixes** — uniform 16 dp spacing between cards on the transaction detail page, unified corner radii on
   transaction rows, transparent plot areas on the Syncfusion charts.
+- **Dashboard figures** — chart fetches are memoised per in-flight request. `ChartCard` is stateless and receives
+  `future: _fetchXxx()`, so every rebuild of the dashboard started another request while the first one was still
+  running; because those methods accumulate into shared maps, the net worth figure could end up multiplied by the
+  number of concurrent requests (observed: 7×).
 - **Firefly III compatibility** — piggy bank creation sends both `accounts[].account_id` and
   `transaction_currency_id`, which Firefly III 6.x validates, instead of the `accounts[].id` form.
   Budget progress uses `/budgets?start&end` for the per-budget spent amount, because `/budget-limits`

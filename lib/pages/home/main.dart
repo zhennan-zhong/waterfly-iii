@@ -63,6 +63,16 @@ class _HomeMainState extends State<HomeMain>
       <String, BudgetProperties>{};
   late TransStock _stock;
 
+  /// 这些 fetch 方法内部用的是「累加」写法（`map[key] = (map[key] ?? 0) + v`、
+  /// `list.add(...)`），而 ChartCard 是无状态组件，父级每次 rebuild 都会把
+  /// 新的 `future: _fetchXxx()` 交给新的 FutureBuilder。启动阶段父级会连着
+  /// rebuild 好几次，同一个请求就被并发发起了好几遍，累加结果于是被放大成
+  /// N 倍（净值曾经显示成真实值的 7 倍）。用缓存的 Future 把并发请求合并。
+  Future<bool>? _lastDaysFuture;
+  Future<bool>? _catFuture;
+  Future<bool>? _tagFuture;
+  Future<bool>? _balanceFuture;
+
   @override
   void initState() {
     super.initState();
@@ -97,11 +107,22 @@ class _HomeMainState extends State<HomeMain>
     super.dispose();
   }
 
-  Future<bool> _fetchLastDays() async {
+  Future<bool> _fetchLastDays() {
     if (lastDaysExpense.isNotEmpty && lastDaysIncome.isNotEmpty) {
-      return true;
+      return Future<bool>.value(true);
     }
+    if (_lastDaysFuture != null) {
+      return _lastDaysFuture!;
+    }
+    final Future<bool> future = _fetchLastDaysImpl();
+    _lastDaysFuture = future;
+    return future.catchError((Object error, StackTrace stackTrace) {
+      _lastDaysFuture = null;
+      Error.throwWithStackTrace(error, stackTrace);
+    });
+  }
 
+  Future<bool> _fetchLastDaysImpl() async {
     final FireflyIii api = context.read<FireflyService>().api;
     final TimeZoneHandler tzHandler = context.read<FireflyService>().tzHandler;
 
@@ -238,12 +259,32 @@ class _HomeMainState extends State<HomeMain>
     return true;
   }
 
-  Future<bool> _fetchCategories({bool tags = false}) async {
+  Future<bool> _fetchCategories({bool tags = false}) {
     if ((tags && tagChartData.isNotEmpty) ||
         (!tags && catChartData.isNotEmpty)) {
-      return true;
+      return Future<bool>.value(true);
     }
+    final Future<bool>? cached = tags ? _tagFuture : _catFuture;
+    if (cached != null) {
+      return cached;
+    }
+    final Future<bool> future = _fetchCategoriesImpl(tags: tags);
+    if (tags) {
+      _tagFuture = future;
+    } else {
+      _catFuture = future;
+    }
+    return future.catchError((Object error, StackTrace stackTrace) {
+      if (tags) {
+        _tagFuture = null;
+      } else {
+        _catFuture = null;
+      }
+      Error.throwWithStackTrace(error, stackTrace);
+    });
+  }
 
+  Future<bool> _fetchCategoriesImpl({bool tags = false}) async {
     final FireflyIii api = context.read<FireflyService>().api;
     final TimeZoneHandler tzHandler = context.read<FireflyService>().tzHandler;
     final CurrencyRead defaultCurrency = context
@@ -477,7 +518,22 @@ class _HomeMainState extends State<HomeMain>
         .toList(growable: false);
   }
 
-  Future<bool> _fetchBalance() async {
+  Future<bool> _fetchBalance() {
+    if (lastMonthsEarned.isNotEmpty) {
+      return Future<bool>.value(true);
+    }
+    if (_balanceFuture != null) {
+      return _balanceFuture!;
+    }
+    final Future<bool> future = _fetchBalanceImpl();
+    _balanceFuture = future;
+    return future.catchError((Object error, StackTrace stackTrace) {
+      _balanceFuture = null;
+      Error.throwWithStackTrace(error, stackTrace);
+    });
+  }
+
+  Future<bool> _fetchBalanceImpl() async {
     if (lastMonthsEarned.isNotEmpty) {
       return true;
     }
@@ -611,6 +667,11 @@ class _HomeMainState extends State<HomeMain>
   }
 
   Future<void> _refreshStats() async {
+    // 数据被清空，缓存的 Future 也要一起丢掉，否则会一直返回已完成的结果。
+    _lastDaysFuture = null;
+    _catFuture = null;
+    _tagFuture = null;
+    _balanceFuture = null;
     setState(() {
       lastDaysExpense.clear();
       lastDaysIncome.clear();
