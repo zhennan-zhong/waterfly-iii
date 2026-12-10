@@ -49,8 +49,13 @@ class _HomeTransactionsState extends State<HomeTransactions>
   final int _numberOfPostsPerRequest = 50;
   late PagingState<int, TransactionRead> _pagingState;
 
-  DateTime? _lastDate;
-  final List<int> _rowsWithDate = <int>[];
+  /// 哪些交易需要渲染日期分隔条，按交易组 id 记录。
+  ///
+  /// 以前记的是列表下标（`List<int> _rowsWithDate`），于是插入新交易、删掉
+  /// 一条或翻页之后所有下标整体位移，旧下标会落到别的条目上，同一天的几条
+  /// 交易就被拆进好几个分组（同一天出现两三个日期标题）。改成按 id 记录，
+  /// 并在每次 build 时按列表顺序整体重算，跟顺序和分页彻底解耦。
+  final Set<String> _dateHeaderIds = <String>{};
   late TransStock _stock;
   late TimeZoneHandler _tzHandler;
 
@@ -159,8 +164,6 @@ class _HomeTransactionsState extends State<HomeTransactions>
                   return;
                 }
                 _filters.updateFilters();
-                _rowsWithDate.clear();
-                _lastDate = null;
                 _txSum = TransactionSum();
                 _txSumUsed.clear();
                 setState(() {
@@ -417,15 +420,40 @@ class _HomeTransactionsState extends State<HomeTransactions>
   @override
   bool get wantKeepAlive => true;
 
+  /// 按「上一页 → 下一页、页内顺序」重算每条交易是否需要日期标题。
+  ///
+  /// 只依赖交易自身的日期，不依赖 build 顺序，所以 ListView 乱序构建、
+  /// 翻页追加、局部重建都不会重复插入日期标题。
+  void _recomputeDateHeaders() {
+    _dateHeaderIds.clear();
+    DateTime? previousDay;
+    for (final List<TransactionRead> page in _pagingState.pages) {
+      for (final TransactionRead item in page) {
+        final List<TransactionSplit> splits = item.attributes.transactions;
+        if (splits.isEmpty) {
+          continue;
+        }
+        final DateTime day = _tzHandler
+            .sTime(splits.first.date)
+            .toLocal()
+            .clearTime();
+        if (previousDay == null || day != previousDay) {
+          _dateHeaderIds.add(item.id);
+          previousDay = day;
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     log.finest(() => "build()");
     super.build(context);
 
+    _recomputeDateHeaders();
+
     return RefreshIndicator.adaptive(
       onRefresh: () => Future<void>.sync(() {
-        _rowsWithDate.clear();
-        _lastDate = null;
         _txSum = TransactionSum();
         _txSumUsed.clear();
         context.read<FireflyService>().transStock!.clear();
@@ -799,8 +827,6 @@ class _HomeTransactionsState extends State<HomeTransactions>
                         ),
                       );
                       if (ok ?? false) {
-                        _rowsWithDate.clear();
-                        _lastDate = null;
                         _txSum = TransactionSum();
                         _txSumUsed.clear();
                         if (context.mounted) {
@@ -865,8 +891,6 @@ class _HomeTransactionsState extends State<HomeTransactions>
                         return;
                       }
 
-                      _rowsWithDate.clear();
-                      _lastDate = null;
                       _txSum = TransactionSum();
                       _txSumUsed.clear();
                       if (context.mounted) {
@@ -1082,8 +1106,6 @@ class _HomeTransactionsState extends State<HomeTransactions>
         }
 
         if (refresh ?? false == true) {
-          _rowsWithDate.clear();
-          _lastDate = null;
           _txSum = TransactionSum();
           _txSumUsed.clear();
           if (context.mounted) {
@@ -1099,17 +1121,9 @@ class _HomeTransactionsState extends State<HomeTransactions>
 
     // Date
     final DateTime date = _tzHandler.sTime(transactions.first.date).toLocal();
-    // Show Date Banner when:
-    // 1. _lastDate is not set (= first element)
-    // 2. _lastDate has a different day than current date (= date changed) and
-    //    is an earlier date (= scrolling down)
-    // 3. index indicates we have to.
-    if (_lastDate == null ||
-        (_lastDate!.clearTime() != date.clearTime() &&
-            date.clearTime().isBefore(_lastDate!.clearTime())) ||
-        _rowsWithDate.contains(index)) {
-      // Add date row
-      _rowsWithDate.add(index);
+    // 是否显示日期分隔条完全由 _recomputeDateHeaders() 预计算好的集合决定，
+    // 不再在 build 里维护「上一个日期」，避免构建顺序影响结果。
+    if (_dateHeaderIds.contains(item.id)) {
       transactionWidget = Column(
         crossAxisAlignment: .start,
         children: <Widget>[
@@ -1129,7 +1143,6 @@ class _HomeTransactionsState extends State<HomeTransactions>
           transactionWidget,
         ],
       );
-      _lastDate = date;
     }
 
     return transactionWidget;

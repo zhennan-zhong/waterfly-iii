@@ -29,6 +29,9 @@ class _ThemeStudioPageState extends State<ThemeStudioPage> {
   late ThemeProvider _themes;
   bool _dirty = false;
 
+  /// 下方设置区的滚动控制器（预览固定，只有这块滚）。
+  final ScrollController _settingsScroll = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -39,6 +42,7 @@ class _ThemeStudioPageState extends State<ThemeStudioPage> {
 
   @override
   void dispose() {
+    _settingsScroll.dispose();
     // 兜底：任何没走拦截就退出的路径（例如系统返回手势异常），
     // 都要把配色还原，不能让用户回来发现自己主题被改了却没保存。
     if (_dirty) {
@@ -231,113 +235,132 @@ class _ThemeStudioPageState extends State<ThemeStudioPage> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(s.themeStudioTitle)),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(
-            Tok.gutter,
-            8,
-            Tok.gutter,
-            Tok.gutter + MediaQuery.of(context).padding.bottom,
-          ),
+        body: Column(
           children: <Widget>[
-            if (context.watch<SettingsProvider>().dynamicColors)
-              _DynamicColorsBanner(
-                onDisable: () {
-                  context.read<SettingsProvider>().dynamicColors = false;
-                  setState(() {});
-                },
-              ),
-            _ThemeSampleCard(
+            // 预览固定在上方：改颜色时手指在下面调，眼睛不用来回滚。
+            _ThemePreview(
               palette: context.isDark ? _draft.darkPalette : _draft.light,
             ),
-            const SizedBox(height: 20),
-            _SectionHeader(title: s.themeStudioPresets),
-            _PresetStrip(active: _draft, onPick: _applyPreset),
-            const SizedBox(height: 20),
-            _SectionHeader(title: s.themeStudioColors),
-            _CardBox(
-              children: <Widget>[
-                for (final _ColorSlot slot in _ColorSlot.values)
-                  _ColorRow(
-                    slot: slot,
-                    color: slot.read(_draft.light),
-                    showDivider: slot != _ColorSlot.values.last,
-                    onTap: () => _openColorEditor(slot),
+            Expanded(
+              child: Scrollbar(
+                controller: _settingsScroll,
+                thumbVisibility: true,
+                child: ListView(
+                  controller: _settingsScroll,
+                  padding: EdgeInsets.fromLTRB(
+                    Tok.gutter,
+                    12,
+                    Tok.gutter,
+                    Tok.gutter + MediaQuery.of(context).padding.bottom,
                   ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                s.themeStudioDarkHint,
-                style: context.captionStyle(color: context.cInkTertiary),
+                  children: <Widget>[
+                    if (context.watch<SettingsProvider>().dynamicColors)
+                      _DynamicColorsBanner(
+                        onDisable: () {
+                          context.read<SettingsProvider>().dynamicColors =
+                              false;
+                          setState(() {});
+                        },
+                      ),
+                    _SectionHeader(title: s.themeStudioPresets),
+                    _PresetStrip(active: _draft, onPick: _applyPreset),
+                    const SizedBox(height: 20),
+                    _SectionHeader(title: s.themeStudioColors),
+                    _CardBox(
+                      children: <Widget>[
+                        for (final _ColorSlot slot in _ColorSlot.values)
+                          _ColorRow(
+                            slot: slot,
+                            color: slot.read(_draft.light),
+                            showDivider: slot != _ColorSlot.values.last,
+                            onTap: () => _openColorEditor(slot),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        s.themeStudioDarkHint,
+                        style: context.captionStyle(
+                          color: context.cInkTertiary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _SectionHeader(title: s.themeStudioRadius),
+                    _RadiusPicker(
+                      value: _draft.radius,
+                      onChanged: (ThemeRadius value) =>
+                          _edit(_draft.copyWith(radius: value)),
+                    ),
+                    const SizedBox(height: 20),
+                    _SectionHeader(title: s.themeStudioSaved),
+                    if (themes.custom.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 8,
+                        ),
+                        child: Text(
+                          s.themeStudioNoSaved,
+                          style: context.captionStyle(
+                            color: context.cInkTertiary,
+                          ),
+                        ),
+                      )
+                    else
+                      _CardBox(
+                        children: <Widget>[
+                          for (final AppThemeConfig item in themes.custom)
+                            _SavedRow(
+                              config: item,
+                              isActive: item.id == themes.active.id,
+                              onApply: () => _applyPreset(item),
+                              onRename: () async {
+                                final String? name = await _askName(
+                                  item.name,
+                                  isNew: false,
+                                );
+                                if (name != null) {
+                                  await themes.rename(item.id, name);
+                                }
+                              },
+                              onDelete: () => _deleteTheme(item),
+                            ),
+                        ],
+                      ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _resetDefault,
+                            child: Text(s.themeStudioReset),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: _dirty
+                                ? (themes.activeIsCustom && !_draft.builtIn
+                                      ? _overwrite
+                                      : _saveAs)
+                                : null,
+                            child: Text(
+                              themes.activeIsCustom && !_draft.builtIn
+                                  ? s.themeStudioUpdate
+                                  : s.themeStudioSaveAs,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 20),
-            _SectionHeader(title: s.themeStudioRadius),
-            _RadiusPicker(
-              value: _draft.radius,
-              onChanged: (ThemeRadius value) =>
-                  _edit(_draft.copyWith(radius: value)),
-            ),
-            const SizedBox(height: 20),
-            _SectionHeader(title: s.themeStudioSaved),
-            if (themes.custom.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                child: Text(
-                  s.themeStudioNoSaved,
-                  style: context.captionStyle(color: context.cInkTertiary),
-                ),
-              )
-            else
-              _CardBox(
-                children: <Widget>[
-                  for (final AppThemeConfig item in themes.custom)
-                    _SavedRow(
-                      config: item,
-                      isActive: item.id == themes.active.id,
-                      onApply: () => _applyPreset(item),
-                      onRename: () async {
-                        final String? name = await _askName(
-                          item.name,
-                          isNew: false,
-                        );
-                        if (name != null) {
-                          await themes.rename(item.id, name);
-                        }
-                      },
-                      onDelete: () => _deleteTheme(item),
-                    ),
-                ],
-              ),
-            const SizedBox(height: 24),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _resetDefault,
-                    child: Text(s.themeStudioReset),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _dirty
-                        ? (themes.activeIsCustom && !_draft.builtIn
-                              ? _overwrite
-                              : _saveAs)
-                        : null,
-                    child: Text(
-                      themes.activeIsCustom && !_draft.builtIn
-                          ? s.themeStudioUpdate
-                          : s.themeStudioSaveAs,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -452,107 +475,527 @@ enum _ColorSlot {
   };
 }
 
-class _ThemeSampleCard extends StatelessWidget {
-  const _ThemeSampleCard({required this.palette});
+/// 固定在上方的实时预览：四屏小样，横向翻页。
+///
+/// 之前只有一张「一行支出 + 一行收入 + 两个按钮」的小卡片，改完色几乎看不出
+/// 差别。现在按真实页面画四张缩略图（仪表盘 / 交易记录 / 预算 / 表单），
+/// 覆盖页底、卡片、填充、发丝线、主色、收入、支出、转账这几类色槽，
+/// 横向滑动切换，下面的设置区单独滚动。
+class _ThemePreview extends StatefulWidget {
+  const _ThemePreview({required this.palette});
 
   final ThemePalette palette;
 
   @override
+  State<_ThemePreview> createState() => _ThemePreviewState();
+}
+
+class _ThemePreviewState extends State<_ThemePreview> {
+  final PageController _controller = PageController(viewportFraction: 0.9);
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final S s = S.of(context);
+    final ThemePalette p = widget.palette;
+    // 预览高度按屏幕高度浮动：矮屏上不至于把下面的设置区挤没。
+    final double pageHeight = (MediaQuery.sizeOf(context).height * 0.28).clamp(
+      176.0,
+      228.0,
+    );
+
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: palette.page,
-        borderRadius: BorderRadius.circular(context.rCard),
-        border: Border.all(color: context.cHairline),
+        color: p.surface,
+        border: Border(bottom: BorderSide(color: p.hairline)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text(
-            S.of(context).themeStudioPreview,
-            style: context.captionStyle(color: palette.inkTertiary),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            child: Row(
+              children: <Widget>[
+                Text(
+                  s.themeStudioPreview,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
+                    color: p.inkSecondary,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  "${_page + 1} / 4",
+                  style: TextStyle(fontSize: 11, color: p.inkTertiary),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          SizedBox(
+            height: pageHeight,
+            child: PageView(
+              controller: _controller,
+              padEnds: false,
+              onPageChanged: (int index) => setState(() => _page = index),
+              children: <Widget>[
+                _shell(
+                  context,
+                  p,
+                  s.navigationMain,
+                  _dashboardBody(context, p, s),
+                ),
+                _shell(
+                  context,
+                  p,
+                  s.homeTabLabelTransactions,
+                  _transactionsBody(context, p, s),
+                ),
+                _shell(context, p, s.generalBudget, _budgetBody(context, p, s)),
+                _shell(
+                  context,
+                  p,
+                  s.transactionTitleAdd,
+                  _formBody(context, p, s),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              for (int i = 0; i < 4; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == _page ? 16 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i == _page ? p.primary : p.hairline,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+        ],
+      ),
+    );
+  }
+
+  /// 一屏小样的外壳：迷你标题栏 + 页面底色 + 发丝线，撑满整个页格。
+  Widget _shell(
+    BuildContext context,
+    ThemePalette p,
+    String title,
+    Widget body,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, right: 8),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: p.page,
+          borderRadius: BorderRadius.circular(context.rCard),
+          border: Border.all(color: p.hairline),
+        ),
+        child: Column(
+          children: <Widget>[
+            SizedBox(
+              height: 32,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.menu, size: 13, color: p.inkSecondary),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: p.ink,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.bookmark_border, size: 13, color: p.inkTertiary),
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.filter_alt_outlined,
+                      size: 13,
+                      color: p.inkTertiary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(height: 1, color: p.hairline),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+                child: body,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dashboardBody(BuildContext context, ThemePalette p, S s) {
+    return Column(
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            _stat(context, p, s.generalSpent, "4,808.10", p.moneyOut),
+            const SizedBox(width: 8),
+            _stat(context, p, s.generalIncome, "3,000.00", p.moneyIn),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
             decoration: BoxDecoration(
-              color: palette.surface,
+              color: p.surface,
               borderRadius: BorderRadius.circular(context.rCard),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Text(
-                      S.of(context).themeStudioSampleName,
-                      style: context.rowLabelStyle(color: palette.ink),
+                      s.generalBudget,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: p.ink,
+                      ),
                     ),
+                    const Spacer(),
                     Text(
-                      "-356.00",
-                      style: context.rowValueStyle(color: palette.moneyOut),
+                      "11% · 62% · 102%",
+                      style: TextStyle(fontSize: 9, color: p.inkTertiary),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      S.of(context).themeStudioSampleIncome,
-                      style: context.captionStyle(color: palette.inkTertiary),
-                    ),
-                    Text(
-                      "+1,280.00",
-                      style: context.rowValueStyle(color: palette.moneyIn),
-                    ),
-                  ],
+                const Spacer(),
+                _bar(p, 0.11, p.moneyIn),
+                const Spacer(),
+                _bar(p, 0.62, p.primary),
+                const Spacer(),
+                _bar(p, 1, p.moneyOut),
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _stat(
+    BuildContext context,
+    ThemePalette p,
+    String label,
+    String value,
+    Color color,
+  ) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(context.rControl),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(label, style: TextStyle(fontSize: 9.5, color: p.inkTertiary)),
+            const SizedBox(height: 2),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bar(ThemePalette p, double value, Color color) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: LinearProgressIndicator(
+        value: value,
+        minHeight: 6,
+        color: color,
+        backgroundColor: p.fill,
+      ),
+    );
+  }
+
+  Widget _transactionsBody(BuildContext context, ThemePalette p, S s) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          "12月9日 星期三",
+          style: TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w600,
+            color: p.inkTertiary,
+          ),
+        ),
+        const SizedBox(height: 2),
+        _txRow(
+          context,
+          p,
+          s.themeStudioSampleName,
+          "建设银行",
+          "-10.00",
+          p.moneyOut,
+          Icons.arrow_back,
+          p.moneyOut,
+        ),
+        _txRow(
+          context,
+          p,
+          s.generalBudget,
+          "中信银行信用卡",
+          "-28.00",
+          p.inkSecondary,
+          Icons.swap_horiz,
+          p.transfer,
+        ),
+        _txRow(
+          context,
+          p,
+          s.generalIncome,
+          "招商银行",
+          "+3,000.00",
+          p.moneyIn,
+          Icons.arrow_forward,
+          p.moneyIn,
+        ),
+      ],
+    );
+  }
+
+  Widget _txRow(
+    BuildContext context,
+    ThemePalette p,
+    String title,
+    String subtitle,
+    String amount,
+    Color amountColor,
+    IconData icon,
+    Color iconColor,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 14, color: iconColor),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: p.ink,
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Container(height: 1, color: palette.hairline),
-                const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: palette.primary,
-                        borderRadius: BorderRadius.circular(context.rControl),
-                      ),
-                      child: Text(
-                        S.of(context).themeStudioSampleButton,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: palette.onPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: palette.fill,
-                        borderRadius: BorderRadius.circular(context.rChip),
-                      ),
-                      child: Text(
-                        S.of(context).themeStudioSampleChip,
-                        style: context.captionStyle(color: palette.ink),
-                      ),
-                    ),
-                  ],
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 9.5, color: p.inkTertiary),
                 ),
               ],
             ),
           ),
+          Text(
+            amount,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: amountColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _budgetBody(BuildContext context, ThemePalette p, S s) {
+    return Column(
+      children: <Widget>[
+        _budgetRow(
+          context,
+          p,
+          s.themeStudioSampleName,
+          "158.50 / 1,500",
+          0.11,
+          p.moneyIn,
+        ),
+        _budgetRow(
+          context,
+          p,
+          s.generalIncome,
+          "899.00 / 1,000",
+          0.9,
+          p.primary,
+        ),
+        _budgetRow(
+          context,
+          p,
+          s.generalSpent,
+          "1,536.40 / 1,500",
+          1,
+          p.moneyOut,
+        ),
+      ],
+    );
+  }
+
+  Widget _budgetRow(
+    BuildContext context,
+    ThemePalette p,
+    String name,
+    String amount,
+    double value,
+    Color color,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(
+                name,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: p.ink,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                amount,
+                style: TextStyle(fontSize: 10, color: p.inkSecondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          _bar(p, value, color),
+        ],
+      ),
+    );
+  }
+
+  Widget _formBody(BuildContext context, ThemePalette p, S s) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _field(context, p, s.themeStudioSampleName, false),
+        const SizedBox(height: 8),
+        _field(context, p, "-10.00", true),
+        const Spacer(),
+        Row(
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                color: p.primary,
+                borderRadius: BorderRadius.circular(context.rControl),
+              ),
+              child: Text(
+                s.themeStudioSave,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: p.onPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: p.fill,
+                borderRadius: BorderRadius.circular(context.rChip),
+              ),
+              child: Text(
+                s.themeStudioSampleChip,
+                style: TextStyle(fontSize: 10, color: p.ink),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _field(
+    BuildContext context,
+    ThemePalette p,
+    String value,
+    bool right,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: p.fill,
+        borderRadius: BorderRadius.circular(context.rControl),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11.5, color: p.ink),
+            ),
+          ),
+          if (right)
+            Text("CNY", style: TextStyle(fontSize: 9.5, color: p.inkTertiary)),
         ],
       ),
     );
