@@ -31,6 +31,10 @@ Interface redesign, branch `local-ui`:
   returns the sum of *all* budgets for every limit of the same period in Firefly III 6.4; the generated
   `ArrayEntryWithCurrencyAndSum` parser also accepts the numeric `currency_id` that `/budgets` returns.
 - **Localization** — missing Chinese strings added, alongside the existing translations.
+- **Transaction list** — the date separator is decided from the data (a set of journal ids, recomputed per build) instead
+  of remembered list indices, which used to put two or three headers on the same day after a row was inserted or a page
+  was appended. All filter fields, including tags, are single-select `DropdownMenu`s, so the sheet is one consistent
+  column; tags used to be a hand-rolled multi-select that never lined up with its neighbours.
 
 Builds in this fork use domestic mirrors (Aliyun Maven, Tencent Gradle) and relaxed network timeouts so they work behind the
 GFW:
