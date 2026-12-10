@@ -44,6 +44,11 @@ flutter build apk --release --target-platform android-arm64
 ```
 
 <p align="center">
+  The three store links below lead to the <b>official</b> app, not to this fork — this fork is downloaded from the
+  <a href="https://github.com/zhennan-zhong/waterfly-iii/releases/latest">releases page</a>.
+</p>
+
+<p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.dreautall.waterflyiii"><img src=".playstore/GetItOnGooglePlay_Badge_Web_color_English.svg" width="200" /></a>
   <a href="https://f-droid.org/en/packages/com.dreautall.waterflyiii/"><img src=".github/assets/fdroid_get-it-on.svg" width="200" /></a>
   <a href="https://apt.izzysoft.de/fdroid/index/apk/com.dreautall.waterflyiii"><img src=".github/assets/izzy_IzzyOnDroidButtonGreyBorder_nofont.svg" width="200" /></a>
@@ -93,11 +98,19 @@ The app does **not** try to replicate every single feature that the Webinterface
 
 If you are missing anything, feel free to open a [feature request](https://github.com/dreautall/waterfly-iii/issues/new/choose), or look at what other users [are requesting](https://github.com/dreautall/waterfly-iii/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement).
 
-## Releases
+## Download
 
-The stable releases are published to the [Google Play Store](https://play.google.com/store/apps/details?id=com.dreautall.waterflyiii), and are also available for download from the [GitHub releases page](https://github.com/dreautall/waterfly-iii/releases/latest). There is no fixed release schedule.
+This fork ships as plain APKs attached to its own GitHub releases. There is no Play Store, F-Droid or IzzyOnDroid listing
+for it, and those three store links install the **official** app, not this build.
 
-You can also opt in to the (open) beta channel at Google Play [here](https://play.google.com/apps/testing/com.dreautall.waterflyiii). The beta channel will feature the "pre-releases" from the [GitHub releases page](https://github.com/dreautall/waterfly-iii/releases), and might not be as stable.
+- **[Latest release](https://github.com/zhennan-zhong/waterfly-iii/releases/latest)** — take the `arm64-v8a` APK.
+  The signing key is unchanged across builds, so a newer APK installs straight over an older one without losing data.
+- Requires Android 8.0+ on an arm64 device, and a self-hosted Firefly III 6.x instance to talk to.
+
+The upstream project publishes to the [Google Play Store](https://play.google.com/store/apps/details?id=com.dreautall.waterflyiii)
+and its [releases page](https://github.com/dreautall/waterfly-iii/releases/latest); the official build's
+[open beta channel](https://play.google.com/apps/testing/com.dreautall.waterflyiii) lives there too. Go that way if you want
+the official app.
 
 ## Screenshots
 
