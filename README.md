@@ -97,20 +97,25 @@ You can also opt in to the (open) beta channel at Google Play [here](https://pla
 
 ## Screenshots
 
-> The images below are the **upstream v1.0.0** captures (Google Pixel 8) and no longer match this fork's interface —
-> they are kept only for reference. Screenshots of the redesign will replace them once captured on device.
+Taken on this fork — Samsung S23 Ultra, Android 16, default "墨蓝" theme. The upstream v1.0.0
+captures no longer match the interface, so they have been dropped.
 
-|Dashboard|Transactions|Transaction Filters|
+|Dashboard|Transactions|Budgets|
 | :-: | :-: | :-: |
-| <img src=".github/assets/screen_dashboard.png" width="250" /> | <img src=".github/assets/screen_transactions_overview.png" width="250" /> | <img src=".github/assets/screen_transactions_filters.png" width="250" /> |
+| <img src=".github/assets/fork/screen_fork_dashboard.png" width="250" /> | <img src=".github/assets/fork/screen_fork_transactions.png" width="250" /> | <img src=".github/assets/fork/screen_fork_budgets.png" width="250" /> |
 
-Transaction Add|Transaction Edit|Transaction Attachments|
+Theme Studio|Transaction Filters|Add Transaction|
 | :-: | :-: | :-: |
-| <img src=".github/assets/screen_transaction_add.png" width="250" /> | <img src=".github/assets/screen_transaction_edit.png" width="250" /> | <img src=".github/assets/screen_transaction_attachments.png" width="250" /> |
+| <img src=".github/assets/fork/screen_fork_theme_studio.png" width="250" /> | <img src=".github/assets/fork/screen_fork_filters.png" width="250" /> | <img src=".github/assets/fork/screen_fork_transaction_add.png" width="250" /> |
 
-Account Screen|Category Screen|Piggy Banks with Chart|
+Bills|Categories|Piggy Banks|
 | :-: | :-: | :-: |
-| <img src=".github/assets/screen_accounts.png" width="250" /> | <img src=".github/assets/screen_categories.png" width="250" /> | <img src=".github/assets/screen_piggy_chart.png" width="250" /> |
+| <img src=".github/assets/fork/screen_fork_bills.png" width="250" /> | <img src=".github/assets/fork/screen_fork_categories.png" width="250" /> | <img src=".github/assets/fork/screen_fork_piggy.png" width="250" /> |
+
+Balance Sheet|Accounts|Account Detail|
+| :-: | :-: | :-: |
+| <img src=".github/assets/fork/screen_fork_balance.png" width="250" /> | <img src=".github/assets/fork/screen_fork_accounts.png" width="250" /> | <img src=".github/assets/fork/screen_fork_account_detail.png" width="250" /> |
+
 
 ## Technology
 
