@@ -1110,6 +1110,12 @@ abstract class S {
   /// **'Date Range'**
   String get homeTransactionsDialogFilterDateRange;
 
+  /// Shown in the tag field when no tag is selected, i.e. transactions with any tag
+  ///
+  /// In en, this message translates to:
+  /// **'<All Tags>'**
+  String get homeTransactionsDialogFilterTagsAll;
+
   /// Setting to show future transactions
   ///
   /// In en, this message translates to:

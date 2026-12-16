@@ -651,6 +651,9 @@ class SKo extends S {
   String get homeTransactionsDialogFilterDateRange => '날짜 범위';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions => '미래 거래 표시';
 
   @override

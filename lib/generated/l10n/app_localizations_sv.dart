@@ -655,6 +655,9 @@ class SSv extends S {
   String get homeTransactionsDialogFilterDateRange => 'Datumintervall';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Visa framtida transaktioner';
 

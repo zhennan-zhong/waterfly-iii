@@ -656,6 +656,9 @@ class SDa extends S {
   String get homeTransactionsDialogFilterDateRange => 'Datointerval';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Vis fremtidige transaktioner';
 

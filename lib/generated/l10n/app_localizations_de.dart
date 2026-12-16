@@ -655,6 +655,9 @@ class SDe extends S {
   String get homeTransactionsDialogFilterDateRange => 'Zeitraum';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Zeige zukünftige Transaktionen';
 

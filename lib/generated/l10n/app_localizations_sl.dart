@@ -658,6 +658,9 @@ class SSl extends S {
   String get homeTransactionsDialogFilterDateRange => 'Časovno območje';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Prikaži bodoče transakcije';
 

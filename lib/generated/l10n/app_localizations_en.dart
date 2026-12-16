@@ -656,6 +656,9 @@ class SEn extends S {
   String get homeTransactionsDialogFilterDateRange => 'Date Range';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Show future transactions';
 

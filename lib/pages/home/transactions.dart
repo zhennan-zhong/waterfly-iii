@@ -420,6 +420,45 @@ class _HomeTransactionsState extends State<HomeTransactions>
   @override
   bool get wantKeepAlive => true;
 
+  /// 第一页加载失败时展示真实错误，而不是分页库那句固定的
+  /// 「Something went wrong / The application has encountered an unknown error」。
+  /// 请求超时、服务端返回 5xx、解析失败各有各的原因，这里把 error 原文摊开，
+  /// 并提供一个原地重试的入口。
+  Widget _buildFirstPageError(BuildContext context, Object error) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(Icons.cloud_off, size: 36, color: context.cInkSecondary),
+          const SizedBox(height: 12),
+          Text(
+            S.of(context).errorUnknown,
+            style: context.rowValueStyle(color: context.cInk),
+          ),
+          const SizedBox(height: 8),
+          SelectableText(
+            error.toString(),
+            maxLines: 6,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: context.cInkSecondary),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.tonal(
+            onPressed: () {
+              setState(() {
+                _pagingState = _pagingState.reset();
+              });
+            },
+            child: Text(S.of(context).formButtonTryAgain),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// 按「上一页 → 下一页、页内顺序」重算每条交易是否需要日期标题。
   ///
   /// 只依赖交易自身的日期，不依赖 build 顺序，所以 ListView 乱序构建、
@@ -467,6 +506,8 @@ class _HomeTransactionsState extends State<HomeTransactions>
         fetchNextPage: _fetchPage,
         builderDelegate: customPagedChildBuilderDelegate<TransactionRead>(
           itemBuilder: transactionRowBuilder,
+          firstPageErrorIndicatorBuilder: (BuildContext context, Object error) =>
+              _buildFirstPageError(context, error),
           noMoreItemsIndicatorBuilder: (BuildContext context) {
             final CurrencyRead defaultCurrency = context
                 .read<FireflyService>()

@@ -276,14 +276,20 @@ class _TransactionHeaderSectionState extends State<TransactionHeaderSection> {
       ),
       widget.tx.date.location,
     );
+    // TransactionState.date's setter only rewrites dateTC/timeTC and does not
+    // notify (upstream comment: //notifyListeners()). Upstream rendered them in
+    // TextFormFields, which listen to their controllers; this row reads the
+    // controllers during build, so it has to rebuild itself to show the pick.
+    setState(() {});
 
     final TimeOfDay? pickedTime = await showTimePicker(
       context: context,
       initialTime: widget.tx.date.getTimeOfDay(),
     );
-    if (pickedTime == null) {
+    if (pickedTime == null || !mounted) {
       return;
     }
     widget.tx.date = widget.tx.date.setTimeOfDay(pickedTime);
+    setState(() {});
   }
 }

@@ -664,6 +664,9 @@ class SRu extends S {
   String get homeTransactionsDialogFilterDateRange => 'Диапазон дат';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Показать предстоящие транзакции';
 

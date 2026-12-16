@@ -646,6 +646,9 @@ class SZh extends S {
   String get homeTransactionsDialogFilterDateRange => '日期范围';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<全部标签>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions => '显示未来交易';
 
   @override
@@ -4723,6 +4726,9 @@ class SZhTw extends SZh {
 
   @override
   String get homeTransactionsDialogFilterDateRange => '期間';
+
+  @override
+  String get homeTransactionsDialogFilterTagsAll => '<全部標籤>';
 
   @override
   String get homeTransactionsDialogFilterFutureTransactions => '顯示未來的交易';

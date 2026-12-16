@@ -658,6 +658,9 @@ class SId extends S {
   String get homeTransactionsDialogFilterDateRange => 'Rentang Tanggal';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Tampilkan transaksi mendatang';
 

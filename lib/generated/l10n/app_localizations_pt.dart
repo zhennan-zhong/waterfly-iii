@@ -659,6 +659,9 @@ class SPt extends S {
   String get homeTransactionsDialogFilterDateRange => 'Intervalo de Datas';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Mostrar transações futuras';
 

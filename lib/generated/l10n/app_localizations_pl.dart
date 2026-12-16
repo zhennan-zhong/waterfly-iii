@@ -660,6 +660,9 @@ class SPl extends S {
   String get homeTransactionsDialogFilterDateRange => 'Zakres dat';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Pokaż przyszłe transakcje';
 

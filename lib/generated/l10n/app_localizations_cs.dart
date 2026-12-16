@@ -659,6 +659,9 @@ class SCs extends S {
   String get homeTransactionsDialogFilterDateRange => 'Rozsah dat';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Zobrazit budoucí transakce';
 

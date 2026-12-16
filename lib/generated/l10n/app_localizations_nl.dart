@@ -658,6 +658,9 @@ class SNl extends S {
   String get homeTransactionsDialogFilterDateRange => 'Datum bereik';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Toon toekomstige transacties';
 

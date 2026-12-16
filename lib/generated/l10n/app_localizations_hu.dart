@@ -663,6 +663,9 @@ class SHu extends S {
   String get homeTransactionsDialogFilterDateRange => 'Dátumtartomány';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Jövőbeli tranzakciók megjelenítése';
 

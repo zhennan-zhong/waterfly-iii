@@ -667,6 +667,9 @@ class SUk extends S {
   String get homeTransactionsDialogFilterDateRange => 'Діапазон дат';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Показувати майбутні транзакції';
 

@@ -652,6 +652,9 @@ class SFa extends S {
   String get homeTransactionsDialogFilterDateRange => 'بازه زمانی';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'نمایش معاملات آتی\n';
 

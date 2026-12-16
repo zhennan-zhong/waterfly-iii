@@ -660,6 +660,9 @@ class SEs extends S {
   String get homeTransactionsDialogFilterDateRange => 'Rango de fechas';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Mostrar transacciones futuras';
 

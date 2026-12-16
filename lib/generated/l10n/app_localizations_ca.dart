@@ -663,6 +663,9 @@ class SCa extends S {
   String get homeTransactionsDialogFilterDateRange => 'Interval de dates';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Mostra transaccions futures';
 

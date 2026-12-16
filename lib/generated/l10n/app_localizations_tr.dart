@@ -657,6 +657,9 @@ class STr extends S {
   String get homeTransactionsDialogFilterDateRange => 'Tarih Aralığı';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Gelecek işlemleri göster';
 

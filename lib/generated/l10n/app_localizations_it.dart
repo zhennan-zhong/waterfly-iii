@@ -658,6 +658,9 @@ class SIt extends S {
   String get homeTransactionsDialogFilterDateRange => 'Periodo';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Mostra transazioni future';
 

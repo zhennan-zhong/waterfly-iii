@@ -657,6 +657,9 @@ class SRo extends S {
   String get homeTransactionsDialogFilterDateRange => 'Interval de date';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Afișează tranzacțiile viitoare';
 

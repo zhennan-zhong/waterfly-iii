@@ -663,6 +663,9 @@ class SFr extends S {
   String get homeTransactionsDialogFilterDateRange => 'Plage de dates';
 
   @override
+  String get homeTransactionsDialogFilterTagsAll => '<All Tags>';
+
+  @override
   String get homeTransactionsDialogFilterFutureTransactions =>
       'Afficher les futures transactions';
 
