@@ -96,7 +96,7 @@ also read the [FAQ](https://github.com/dreautall/waterfly-iii/blob/master/FAQ.md
 
 The app does **not** try to replicate every single feature that the Webinterface has. Instead, it tries to be a good *companion* to access the most used functions on-the-go. More in-depth operations such as creating or modifying rules are not planned for this app.
 
-If you are missing anything, feel free to open a [feature request](https://github.com/dreautall/waterfly-iii/issues/new/choose), or look at what other users [are requesting](https://github.com/dreautall/waterfly-iii/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement).
+If you are missing anything, feel free to open a [feature request on this fork](https://github.com/zhennan-zhong/waterfly-iii/issues/new/choose), or look at what other users [are requesting](https://github.com/zhennan-zhong/waterfly-iii/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement).
 
 ## Download
 

@@ -59,7 +59,7 @@ class TransactionState extends ChangeNotifier {
     );
     dateTC.text = DateFormat.yMMMd().format(_date);
     timeTC.text = DateFormat.Hm().format(_date);
-    //notifyListeners();
+    notifyListeners();
   }
 
   List<AttachmentRead>? get attachments => _attachments;

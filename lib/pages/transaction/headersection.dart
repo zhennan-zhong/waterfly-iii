@@ -224,33 +224,59 @@ class _TransactionHeaderSectionState extends State<TransactionHeaderSection> {
 
   // ── 日期 + 时间（合并一行）──────────────────────────────────
   Widget _buildDateTimeRow(BuildContext context) {
-    final String date = widget.tx.dateTC.text;
-    final String time = widget.tx.timeTC.text;
-    return InkWell(
-      onTap: widget.saving ? null : _pickDateTime,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.schedule, size: 18, color: context.cInkSecondary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                date,
-                style: context.rowValueStyle(color: context.cInkSecondary),
-                overflow: TextOverflow.ellipsis,
+    // 订阅 dateTC/timeTC：这两个控制器才是日期时间的唯一事实来源，
+    // TransactionState.date 的 setter 已经会改写它们的 text 并 notify。
+    // 用 ValueListenableBuilder 直接听控制器，改完日期/时间后无需父级
+    // setState 也能立刻刷新，彻底摆脱「选完不刷新」这类时序 bug。
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: widget.tx.dateTC,
+      builder: (BuildContext context, TextEditingValue _, Widget? _) {
+        return ValueListenableBuilder<TextEditingValue>(
+          valueListenable: widget.tx.timeTC,
+          builder: (BuildContext context, TextEditingValue _, Widget? _) {
+            final String date = widget.tx.dateTC.text;
+            final String time = widget.tx.timeTC.text;
+            return InkWell(
+              onTap: widget.saving ? null : _pickDateTime,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.schedule,
+                      size: 18,
+                      color: context.cInkSecondary,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        date,
+                        style: context.rowValueStyle(
+                          color: context.cInkSecondary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      time,
+                      style: context.rowValueStyle(
+                        color: context.cInkSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: context.cInkDisabled,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Text(
-              time,
-              style: context.rowValueStyle(color: context.cInkSecondary),
-            ),
-            const SizedBox(width: 6),
-            Icon(Icons.chevron_right, size: 18, color: context.cInkDisabled),
-          ],
-        ),
-      ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -276,10 +302,9 @@ class _TransactionHeaderSectionState extends State<TransactionHeaderSection> {
       ),
       widget.tx.date.location,
     );
-    // TransactionState.date's setter only rewrites dateTC/timeTC and does not
-    // notify (upstream comment: //notifyListeners()). Upstream rendered them in
-    // TextFormFields, which listen to their controllers; this row reads the
-    // controllers during build, so it has to rebuild itself to show the pick.
+    // _buildDateTimeRow 现在用 ValueListenableBuilder 订阅 dateTC/timeTC，
+    // setter 改写控制器 text 后会自动刷新；这里保留 setState 只是兜底，
+    // 保证 showTimePicker 之前这次改动在极端情况下也能落到帧上。
     setState(() {});
 
     final TimeOfDay? pickedTime = await showTimePicker(
@@ -290,6 +315,5 @@ class _TransactionHeaderSectionState extends State<TransactionHeaderSection> {
       return;
     }
     widget.tx.date = widget.tx.date.setTimeOfDay(pickedTime);
-    setState(() {});
   }
 }

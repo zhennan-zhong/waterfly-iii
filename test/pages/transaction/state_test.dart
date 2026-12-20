@@ -46,6 +46,19 @@ void main() {
       expect(state.date.millisecond, 0);
     });
 
+    test('setting date notifies listeners', () {
+      final TransactionState state = TransactionState(usdCurrency);
+      int notifications = 0;
+      state.addListener(() => notifications++);
+
+      state.date = tz.TZDateTime.now(location);
+
+      // The setter used to have its notifyListeners() commented out, which
+      // meant subscribers (ChangeNotifier listeners) never learned about a
+      // date change. This guards that regression.
+      expect(notifications, 1);
+    });
+
     test('Add and remove splits', () {
       final TransactionState state = TransactionState(usdCurrency);
       state.splitAdd();
