@@ -506,8 +506,9 @@ class _HomeTransactionsState extends State<HomeTransactions>
         fetchNextPage: _fetchPage,
         builderDelegate: customPagedChildBuilderDelegate<TransactionRead>(
           itemBuilder: transactionRowBuilder,
-          firstPageErrorIndicatorBuilder: (BuildContext context, Object error) =>
-              _buildFirstPageError(context, error),
+          firstPageErrorIndicatorBuilder:
+              (BuildContext context, Object error) =>
+                  _buildFirstPageError(context, error),
           noMoreItemsIndicatorBuilder: (BuildContext context) {
             final CurrencyRead defaultCurrency = context
                 .read<FireflyService>()

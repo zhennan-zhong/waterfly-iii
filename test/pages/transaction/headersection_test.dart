@@ -96,9 +96,7 @@ void main() {
     tz.setLocalLocation(tz.getLocation('Etc/UTC'));
   });
 
-  testWidgets('shows the formatted date and time', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('shows the formatted date and time', (WidgetTester tester) async {
     final TransactionState tx = _makeTx();
     await _pumpHeader(tester, tx);
 
