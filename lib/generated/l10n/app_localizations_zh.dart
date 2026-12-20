@@ -4160,6 +4160,48 @@ class SZh extends S {
 
   @override
   String get themeStudioDynamicOff => '关闭系统配色，改用我的配色';
+
+  @override
+  String get monthlyExpenseTrendTitle => '近 12 个月支出';
+
+  @override
+  String get monthlyExpenseTrendError => '无法加载支出趋势';
+
+  @override
+  String get monthlyExpenseTrendEmpty => '该时段暂无支出';
+
+  @override
+  String get budgetOverspentWarning => '已超支';
+
+  @override
+  String get piggyAddMoney => '加钱';
+
+  @override
+  String get piggyRemoveMoney => '取钱';
+
+  @override
+  String get transactionBatchMode => '选择交易';
+
+  @override
+  String transactionBatchModeSelected(int count) {
+    return '已选 $count 笔';
+  }
+
+  @override
+  String get transactionBatchEditCategory => '改分类';
+
+  @override
+  String get transactionBatchDelete => '删除所选';
+
+  @override
+  String transactionBatchDeleteConfirm(int count) {
+    return '确定删除所选 $count 笔交易？';
+  }
+
+  @override
+  String transactionBatchCategoryUpdated(int count) {
+    return '已更新 $count 笔交易的分类';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).

@@ -6652,6 +6652,78 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Turn off and use my colors'**
   String get themeStudioDynamicOff;
+
+  /// Title of the bar chart showing monthly spending for a category or account over the last 12 months.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending in the last 12 months'**
+  String get monthlyExpenseTrendTitle;
+
+  /// Error message shown when the monthly spending trend chart fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load spending trend'**
+  String get monthlyExpenseTrendError;
+
+  /// Message shown when there is no spending data for the monthly trend chart.
+  ///
+  /// In en, this message translates to:
+  /// **'No spending in this period'**
+  String get monthlyExpenseTrendEmpty;
+
+  /// Label shown when a budget has been exceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget'**
+  String get budgetOverspentWarning;
+
+  /// Button label to add money to a piggy bank.
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get piggyAddMoney;
+
+  /// Button label to remove money from a piggy bank.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove money'**
+  String get piggyRemoveMoney;
+
+  /// Title shown in the app bar when the user is selecting multiple transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Select transactions'**
+  String get transactionBatchMode;
+
+  /// Label showing how many transactions are currently selected in batch mode.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String transactionBatchModeSelected(int count);
+
+  /// Action label for changing the category of multiple selected transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Change category'**
+  String get transactionBatchEditCategory;
+
+  /// Action label for deleting multiple selected transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selected'**
+  String get transactionBatchDelete;
+
+  /// Confirmation message before deleting multiple transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} selected transaction(s)?'**
+  String transactionBatchDeleteConfirm(int count);
+
+  /// Snackbar message after batch-updating transaction categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated category for {count} transaction(s)'**
+  String transactionBatchCategoryUpdated(int count);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -4194,4 +4194,46 @@ class SPl extends S {
 
   @override
   String get themeStudioDynamicOff => 'Turn off and use my colors';
+
+  @override
+  String get monthlyExpenseTrendTitle => 'Spending in the last 12 months';
+
+  @override
+  String get monthlyExpenseTrendError => 'Could not load spending trend';
+
+  @override
+  String get monthlyExpenseTrendEmpty => 'No spending in this period';
+
+  @override
+  String get budgetOverspentWarning => 'Over budget';
+
+  @override
+  String get piggyAddMoney => 'Add money';
+
+  @override
+  String get piggyRemoveMoney => 'Remove money';
+
+  @override
+  String get transactionBatchMode => 'Select transactions';
+
+  @override
+  String transactionBatchModeSelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get transactionBatchEditCategory => 'Change category';
+
+  @override
+  String get transactionBatchDelete => 'Delete selected';
+
+  @override
+  String transactionBatchDeleteConfirm(int count) {
+    return 'Delete $count selected transaction(s)?';
+  }
+
+  @override
+  String transactionBatchCategoryUpdated(int count) {
+    return 'Updated category for $count transaction(s)';
+  }
 }

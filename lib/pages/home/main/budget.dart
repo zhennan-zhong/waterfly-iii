@@ -106,52 +106,95 @@ class BudgetList extends StatelessWidget {
                 widgets.add(const SizedBox(height: 8));
               }
               widgets.add(
-                RichText(
-                  text: TextSpan(
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: budgetInfo.name,
-                        style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                          color: alreadyPassed
-                              ? Theme.of(
-                                  context,
-                                ).extension<TransactionColors>()!.neutralColor
-                              : null,
-                        ),
+                Row(
+                  children: <Widget>[
+                    // 环形进度：一眼看出这条预算花到几成。超支时整环变红。
+                    SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        value: value,
+                        strokeWidth: 2.5,
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
+                        color: lineColor,
                       ),
-                      TextSpan(
-                        text: budget.attributes.period?.isNotEmpty ?? false
-                            ? S
-                                  .of(context)
-                                  .homeMainBudgetInterval(
-                                    tzHandler
-                                        .sTime(budget.attributes.start!)
-                                        .toLocal(),
-                                    tzHandler
-                                        .sTime(budget.attributes.end!)
-                                        .toLocal(),
-                                    budget.attributes.period!,
-                                  )
-                            : S
-                                  .of(context)
-                                  .homeMainBudgetIntervalSingle(
-                                    tzHandler
-                                        .sTime(budget.attributes.start!)
-                                        .toLocal(),
-                                    tzHandler
-                                        .sTime(budget.attributes.end!)
-                                        .toLocal(),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: RichText(
+                        text: TextSpan(
+                          children: <InlineSpan>[
+                            TextSpan(
+                              text: budgetInfo.name,
+                              style: Theme.of(context).textTheme.titleSmall!
+                                  .copyWith(
+                                    color: alreadyPassed
+                                        ? Theme.of(context)
+                                              .extension<TransactionColors>()!
+                                              .neutralColor
+                                        : null,
                                   ),
-                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          color: alreadyPassed
-                              ? Theme.of(
-                                  context,
-                                ).extension<TransactionColors>()!.neutralColor
-                              : null,
+                            ),
+                            TextSpan(
+                              text:
+                                  budget.attributes.period?.isNotEmpty ?? false
+                                  ? S
+                                        .of(context)
+                                        .homeMainBudgetInterval(
+                                          tzHandler
+                                              .sTime(budget.attributes.start!)
+                                              .toLocal(),
+                                          tzHandler
+                                              .sTime(budget.attributes.end!)
+                                              .toLocal(),
+                                          budget.attributes.period!,
+                                        )
+                                  : S
+                                        .of(context)
+                                        .homeMainBudgetIntervalSingle(
+                                          tzHandler
+                                              .sTime(budget.attributes.start!)
+                                              .toLocal(),
+                                          tzHandler
+                                              .sTime(budget.attributes.end!)
+                                              .toLocal(),
+                                        ),
+                              style: Theme.of(context).textTheme.bodyMedium!
+                                  .copyWith(
+                                    color: alreadyPassed
+                                        ? Theme.of(context)
+                                              .extension<TransactionColors>()!
+                                              .neutralColor
+                                        : null,
+                                  ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    if (spent > available)
+                      Padding(
+                        padding: const .only(left: 8),
+                        child: Container(
+                          padding: const .symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: lineColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            S.of(context).budgetOverspentWarning,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 16 / 12,
+                              fontWeight: .w600,
+                              color: lineColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               );
               stackWidgets.add(

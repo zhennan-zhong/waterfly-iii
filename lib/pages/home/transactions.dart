@@ -68,6 +68,44 @@ class _HomeTransactionsState extends State<HomeTransactions>
       <String, double>{};
   double? _lastCalculatedBalance;
 
+  // ── 批量选择模式 ─────────────────────────────────────
+  bool _selectionMode = false;
+  final Set<String> _selectedIds = <String>{};
+  final Set<TransactionRead> _selectedTransactions = <TransactionRead>{};
+
+  void _enterSelectionMode(TransactionRead item) {
+    setState(() {
+      _selectionMode = true;
+      _selectedIds.clear();
+      _selectedTransactions.clear();
+      _selectedIds.add(item.id);
+      _selectedTransactions.add(item);
+    });
+  }
+
+  void _toggleSelection(TransactionRead item) {
+    setState(() {
+      if (_selectedIds.contains(item.id)) {
+        _selectedIds.remove(item.id);
+        _selectedTransactions.remove(item);
+      } else {
+        _selectedIds.add(item.id);
+        _selectedTransactions.add(item);
+      }
+      if (_selectedIds.isEmpty) {
+        _selectionMode = false;
+      }
+    });
+  }
+
+  void _exitSelectionMode() {
+    setState(() {
+      _selectionMode = false;
+      _selectedIds.clear();
+      _selectedTransactions.clear();
+    });
+  }
+
   bool _isRevenueOrExpense(ShortAccountTypeProperty? type) {
     return type == ShortAccountTypeProperty.revenue ||
         type == ShortAccountTypeProperty.expense;
@@ -491,150 +529,311 @@ class _HomeTransactionsState extends State<HomeTransactions>
 
     _recomputeDateHeaders();
 
-    return RefreshIndicator.adaptive(
-      onRefresh: () => Future<void>.sync(() {
-        _txSum = TransactionSum();
-        _txSumUsed.clear();
-        context.read<FireflyService>().transStock!.clear();
-        setState(() {
-          _lastCalculatedBalance = null;
-          _pagingState = _pagingState.reset();
-        });
-      }),
-      child: PagedListView<int, TransactionRead>(
-        state: _pagingState,
-        fetchNextPage: _fetchPage,
-        builderDelegate: customPagedChildBuilderDelegate<TransactionRead>(
-          itemBuilder: transactionRowBuilder,
-          firstPageErrorIndicatorBuilder:
-              (BuildContext context, Object error) =>
-                  _buildFirstPageError(context, error),
-          noMoreItemsIndicatorBuilder: (BuildContext context) {
-            final CurrencyRead defaultCurrency = context
-                .read<FireflyService>()
-                .defaultCurrency;
-            return Padding(
-              padding: const .symmetric(horizontal: 8),
-              child: Column(
-                children: <Widget>[
-                  const Divider(),
-                  Table(
-                    //border: TableBorder.all(), // :DEBUG:
-                    columnWidths: const <int, TableColumnWidth>{
-                      0: FlexColumnWidth(),
-                      1: FlexColumnWidth(),
-                      2: FlexColumnWidth(),
-                    },
-                    children: <TableRow>[
-                      TableRow(
-                        children: <Widget>[
-                          Text(
-                            S.of(context).transactionTypeDeposit,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyLarge!.copyWith(fontWeight: .bold),
+    return Stack(
+      children: <Widget>[
+        RefreshIndicator.adaptive(
+          onRefresh: () => Future<void>.sync(() {
+            _txSum = TransactionSum();
+            _txSumUsed.clear();
+            context.read<FireflyService>().transStock!.clear();
+            setState(() {
+              _lastCalculatedBalance = null;
+              _pagingState = _pagingState.reset();
+            });
+          }),
+          child: PagedListView<int, TransactionRead>(
+            state: _pagingState,
+            fetchNextPage: _fetchPage,
+            builderDelegate: customPagedChildBuilderDelegate<TransactionRead>(
+              itemBuilder: transactionRowBuilder,
+              firstPageErrorIndicatorBuilder:
+                  (BuildContext context, Object error) =>
+                      _buildFirstPageError(context, error),
+              noMoreItemsIndicatorBuilder: (BuildContext context) {
+                final CurrencyRead defaultCurrency = context
+                    .read<FireflyService>()
+                    .defaultCurrency;
+                return Padding(
+                  padding: const .symmetric(horizontal: 8),
+                  child: Column(
+                    children: <Widget>[
+                      const Divider(),
+                      Table(
+                        //border: TableBorder.all(), // :DEBUG:
+                        columnWidths: const <int, TableColumnWidth>{
+                          0: FlexColumnWidth(),
+                          1: FlexColumnWidth(),
+                          2: FlexColumnWidth(),
+                        },
+                        children: <TableRow>[
+                          TableRow(
+                            children: <Widget>[
+                              Text(
+                                S.of(context).transactionTypeDeposit,
+                                style: Theme.of(context).textTheme.bodyLarge!
+                                    .copyWith(fontWeight: .bold),
+                              ),
+                              Text(
+                                S.of(context).transactionTypeWithdrawal,
+                                style: Theme.of(context).textTheme.bodyLarge!
+                                    .copyWith(fontWeight: .bold),
+                              ),
+                              Text(
+                                S.of(context).transactionTypeTransfer,
+                                style: Theme.of(context).textTheme.bodyLarge!
+                                    .copyWith(fontWeight: .bold),
+                              ),
+                            ],
                           ),
-                          Text(
-                            S.of(context).transactionTypeWithdrawal,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyLarge!.copyWith(fontWeight: .bold),
-                          ),
-                          Text(
-                            S.of(context).transactionTypeTransfer,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyLarge!.copyWith(fontWeight: .bold),
-                          ),
-                        ],
-                      ),
 
-                      TableRow(
-                        children: <Widget>[
-                          Text(
-                            defaultCurrency.fmt(_txSum.deposits),
-                            style: Theme.of(context).textTheme.bodyMedium!
-                                .copyWith(
-                                  color: Theme.of(context)
-                                      .extension<TransactionColors>()!
-                                      .positiveColor,
-                                  fontWeight: .bold,
-                                  fontFeatures: const <FontFeature>[
-                                    .tabularFigures(),
-                                  ],
-                                ),
+                          TableRow(
+                            children: <Widget>[
+                              Text(
+                                defaultCurrency.fmt(_txSum.deposits),
+                                style: Theme.of(context).textTheme.bodyMedium!
+                                    .copyWith(
+                                      color: Theme.of(context)
+                                          .extension<TransactionColors>()!
+                                          .positiveColor,
+                                      fontWeight: .bold,
+                                      fontFeatures: const <FontFeature>[
+                                        .tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                              Text(
+                                defaultCurrency.fmt(_txSum.withdrawals),
+                                style: Theme.of(context).textTheme.bodyMedium!
+                                    .copyWith(
+                                      color: Theme.of(context)
+                                          .extension<TransactionColors>()!
+                                          .negativeColor,
+                                      fontWeight: .bold,
+                                      fontFeatures: const <FontFeature>[
+                                        .tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                              Text(
+                                defaultCurrency.fmt(_txSum.transfers),
+                                style: Theme.of(context).textTheme.bodyMedium!
+                                    .copyWith(
+                                      color: Theme.of(context)
+                                          .extension<TransactionColors>()!
+                                          .transferColor,
+                                      fontWeight: .bold,
+                                      fontFeatures: const <FontFeature>[
+                                        .tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            defaultCurrency.fmt(_txSum.withdrawals),
-                            style: Theme.of(context).textTheme.bodyMedium!
-                                .copyWith(
-                                  color: Theme.of(context)
-                                      .extension<TransactionColors>()!
-                                      .negativeColor,
-                                  fontWeight: .bold,
-                                  fontFeatures: const <FontFeature>[
-                                    .tabularFigures(),
-                                  ],
-                                ),
+                          const TableRow(
+                            children: <Widget>[
+                              SizedBox(height: 8),
+                              SizedBox.shrink(),
+                              SizedBox.shrink(),
+                            ],
                           ),
-                          Text(
-                            defaultCurrency.fmt(_txSum.transfers),
-                            style: Theme.of(context).textTheme.bodyMedium!
-                                .copyWith(
-                                  color: Theme.of(context)
-                                      .extension<TransactionColors>()!
-                                      .transferColor,
-                                  fontWeight: .bold,
-                                  fontFeatures: const <FontFeature>[
-                                    .tabularFigures(),
-                                  ],
+                          TableRow(
+                            children: <Widget>[
+                              const SizedBox.shrink(),
+                              Align(
+                                alignment: .centerRight,
+                                child: Text(
+                                  "${S.of(context).generalSum}:  ",
+                                  style: Theme.of(context).textTheme.bodyLarge!
+                                      .copyWith(fontWeight: .bold),
                                 ),
+                              ),
+                              Text(
+                                defaultCurrency.fmt(_txSum.total),
+                                style: Theme.of(context).textTheme.bodyLarge!
+                                    .copyWith(
+                                      color: context.balanceColor(_txSum.total),
+                                      fontWeight: .bold,
+                                      fontFeatures: const <FontFeature>[
+                                        .tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const TableRow(
-                        children: <Widget>[
-                          SizedBox(height: 8),
-                          SizedBox.shrink(),
-                          SizedBox.shrink(),
-                        ],
-                      ),
-                      TableRow(
-                        children: <Widget>[
-                          const SizedBox.shrink(),
-                          Align(
-                            alignment: .centerRight,
-                            child: Text(
-                              "${S.of(context).generalSum}:  ",
-                              style: Theme.of(context).textTheme.bodyLarge!
-                                  .copyWith(fontWeight: .bold),
-                            ),
-                          ),
-                          Text(
-                            defaultCurrency.fmt(_txSum.total),
-                            style: Theme.of(context).textTheme.bodyLarge!
-                                .copyWith(
-                                  color: context.balanceColor(_txSum.total),
-                                  fontWeight: .bold,
-                                  fontFeatures: const <FontFeature>[
-                                    .tabularFigures(),
-                                  ],
-                                ),
-                          ),
-                        ],
-                      ),
+                      // Padding for FAB
+                      const SizedBox(height: 76),
                     ],
                   ),
-                  // Padding for FAB
-                  const SizedBox(height: 76),
-                ],
+                );
+              },
+            ),
+          ),
+        ),
+        //itemExtent: 80,
+        if (_selectionMode)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 12,
+            child: _buildSelectionBar(context),
+          ),
+      ],
+    );
+  }
+
+  /// 批量选择模式的底部操作条：改分类 + 删除。
+  Widget _buildSelectionBar(BuildContext context) {
+    return Material(
+      elevation: 4,
+      borderRadius: BorderRadius.circular(16),
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const .symmetric(horizontal: 8, vertical: 6),
+          child: Row(
+            children: <Widget>[
+              IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).cancelButtonLabel,
+                onPressed: _exitSelectionMode,
               ),
-            );
-          },
+              Text(
+                S.of(context).transactionBatchModeSelected(_selectedIds.length),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const Spacer(),
+              TextButton.icon(
+                onPressed: () => _batchEditCategory(context),
+                icon: const Icon(Icons.category_outlined, size: 18),
+                label: Text(S.of(context).transactionBatchEditCategory),
+              ),
+              TextButton.icon(
+                onPressed: () => _batchDelete(context),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: Text(S.of(context).transactionBatchDelete),
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      //itemExtent: 80,
     );
+  }
+
+  /// 批量改分类：弹分类选择框，选定后逐笔更新 journal 的分类。
+  Future<void> _batchEditCategory(BuildContext context) async {
+    final FireflyIii api = context.read<FireflyService>().api;
+    final List<TransactionRead> selected = _selectedTransactions.toList();
+
+    AutocompleteCategory? picked;
+    try {
+      picked = await showDialog<AutocompleteCategory>(
+        context: context,
+        builder: (BuildContext context) => _CategoryPickerDialog(api: api),
+      );
+    } catch (e, stackTrace) {
+      log.severe("Error fetching categories for batch edit", e, stackTrace);
+    }
+    if (picked == null || !context.mounted) {
+      return;
+    }
+    final AutocompleteCategory chosen = picked;
+
+    int success = 0;
+    for (final TransactionRead item in selected) {
+      // 一次 PUT 更新整个交易的分类：把该交易的所有 split 都带上，
+      // 每个 split 只改 categoryId/categoryName，其余字段保持 null
+      // （Firefly III 对 null 字段保留原值）。
+      // 若存在缺 journalId 的 split（异常数据），整笔跳过，避免误伤。
+      if (item.attributes.transactions.any(
+        (TransactionSplit s) => (s.transactionJournalId?.isEmpty ?? true),
+      )) {
+        continue;
+      }
+      final List<TransactionSplitUpdate> splits = item.attributes.transactions
+          .map(
+            (TransactionSplit split) => TransactionSplitUpdate(
+              transactionJournalId: split.transactionJournalId,
+              categoryId: chosen.id,
+              categoryName: chosen.name,
+            ),
+          )
+          .toList();
+      try {
+        final Response<TransactionSingle> resp = await api.v1TransactionsIdPut(
+          id: item.id,
+          body: TransactionUpdate(transactions: splits),
+        );
+        if (resp.isSuccessful) {
+          success++;
+        }
+      } catch (e, stackTrace) {
+        log.severe("Error updating category for ${item.id}", e, stackTrace);
+      }
+    }
+
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(S.of(context).transactionBatchCategoryUpdated(success)),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    _exitSelectionMode();
+    context.read<FireflyService>().transStock!.clear();
+    setState(() {
+      _lastCalculatedBalance = null;
+      _pagingState = _pagingState.reset();
+    });
+  }
+
+  /// 批量删除：确认后逐笔删除。
+  Future<void> _batchDelete(BuildContext context) async {
+    final FireflyIii api = context.read<FireflyService>().api;
+    final List<TransactionRead> selected = _selectedTransactions.toList();
+
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => DeletionConfirmDialog(
+        title: S.of(context).transactionBatchDelete,
+        message: S.of(context).transactionBatchDeleteConfirm(selected.length),
+        onConfirm: () async {
+          int success = 0;
+          for (final TransactionRead item in selected) {
+            try {
+              final Response<dynamic> resp = await api.v1TransactionsIdDelete(
+                id: item.id,
+              );
+              if (resp.isSuccessful) {
+                success++;
+              }
+            } catch (e, stackTrace) {
+              log.severe("Error deleting ${item.id}", e, stackTrace);
+            }
+          }
+          return success == selected.length;
+        },
+      ),
+    );
+
+    if (!(ok ?? false) || !context.mounted) {
+      return;
+    }
+    _exitSelectionMode();
+    _txSum = TransactionSum();
+    _txSumUsed.clear();
+    context.read<FireflyService>().transStock!.clear();
+    setState(() {
+      _lastCalculatedBalance = null;
+      _pagingState = _pagingState.reset();
+    });
   }
 
   Widget transactionRowBuilder(
@@ -847,6 +1046,10 @@ class _HomeTransactionsState extends State<HomeTransactions>
       closedBuilder: (BuildContext context, Function openContainer) =>
           GestureDetector(
             onLongPressStart: (LongPressStartDetails details) async {
+              if (_selectionMode) {
+                _toggleSelection(item);
+                return;
+              }
               final Size screenSize = MediaQuery.of(context).size;
               final Offset offset = details.globalPosition;
               unawaited(HapticFeedback.vibrate());
@@ -859,6 +1062,19 @@ class _HomeTransactionsState extends State<HomeTransactions>
                   screenSize.height - offset.dy,
                 ),
                 items: <PopupMenuEntry<Function>>[
+                  PopupMenuItem<Function>(
+                    value: () {
+                      _enterSelectionMode(item);
+                    },
+                    child: Row(
+                      children: <Widget>[
+                        const Icon(Icons.checklist),
+                        const SizedBox(width: 12),
+                        Text(S.of(context).transactionBatchMode),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuDivider(),
                   PopupMenuItem<Function>(
                     value: () async {
                       final bool? ok = await Navigator.push(
@@ -962,13 +1178,25 @@ class _HomeTransactionsState extends State<HomeTransactions>
               func();
             },
             child: ListTile(
-              leading: CircleAvatar(
-                foregroundColor: Colors.white,
-                backgroundColor: context.transactionColor(
-                  transactions.first.type,
-                ),
-                child: Icon(transactions.first.type.icon),
-              ),
+              onTap: () {
+                if (_selectionMode) {
+                  _toggleSelection(item);
+                } else {
+                  openContainer();
+                }
+              },
+              leading: _selectionMode
+                  ? Checkbox(
+                      value: _selectedIds.contains(item.id),
+                      onChanged: (bool? _) => _toggleSelection(item),
+                    )
+                  : CircleAvatar(
+                      foregroundColor: Colors.white,
+                      backgroundColor: context.transactionColor(
+                        transactions.first.type,
+                      ),
+                      child: Icon(transactions.first.type.icon),
+                    ),
               title: Row(
                 crossAxisAlignment: .start,
                 children: <Widget>[
@@ -1188,5 +1416,84 @@ class _HomeTransactionsState extends State<HomeTransactions>
     }
 
     return transactionWidget;
+  }
+}
+
+/// 批量改分类用的分类选择对话框。
+///
+/// 拉取全部分类（按名称排序），点击即选中并返回；也可输入过滤。
+class _CategoryPickerDialog extends StatefulWidget {
+  const _CategoryPickerDialog({required this.api});
+
+  final FireflyIii api;
+
+  @override
+  State<_CategoryPickerDialog> createState() => _CategoryPickerDialogState();
+}
+
+class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
+  final Logger log = Logger("Pages.Home.Transaction.CategoryPicker");
+
+  late Future<List<AutocompleteCategory>> _categoriesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _categoriesFuture = _fetch();
+  }
+
+  Future<List<AutocompleteCategory>> _fetch() async {
+    final Response<AutocompleteCategoryArray> resp = await widget.api
+        .v1AutocompleteCategoriesGet(limit: 200);
+    if (!resp.isSuccessful || resp.body == null) {
+      throw Exception("Failed to load categories: ${resp.error}");
+    }
+    final List<AutocompleteCategory> list = resp.body!.toList();
+    list.sort(
+      (AutocompleteCategory a, AutocompleteCategory b) =>
+          a.name.compareTo(b.name),
+    );
+    return list;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SimpleDialog(
+      title: Text(S.of(context).transactionBatchEditCategory),
+      clipBehavior: .hardEdge,
+      children: <Widget>[
+        SizedBox(
+          width: double.maxFinite,
+          height: MediaQuery.of(context).size.height * 0.6,
+          child: FutureBuilder<List<AutocompleteCategory>>(
+            future: _categoriesFuture,
+            builder:
+                (
+                  BuildContext context,
+                  AsyncSnapshot<List<AutocompleteCategory>> snapshot,
+                ) {
+                  if (snapshot.connectionState == .waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator.adaptive(),
+                    );
+                  }
+                  if (snapshot.hasError || !snapshot.hasData) {
+                    return Center(child: Text(S.of(context).generalError));
+                  }
+                  return ListView.builder(
+                    itemCount: snapshot.data!.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final AutocompleteCategory cat = snapshot.data![index];
+                      return ListTile(
+                        title: Text(cat.name),
+                        onTap: () => Navigator.of(context).pop(cat),
+                      );
+                    },
+                  );
+                },
+          ),
+        ),
+      ],
+    );
   }
 }

@@ -14,6 +14,7 @@ import 'package:waterflyiii/pages/home/transactions.dart';
 import 'package:waterflyiii/pages/home/transactions/filter.dart';
 import 'package:waterflyiii/theme.dart';
 import 'package:waterflyiii/widgets/fabs.dart';
+import 'package:waterflyiii/widgets/monthly_expense_chart.dart';
 
 Widget accountRowBuilder(
   BuildContext context,
@@ -295,9 +296,20 @@ class _AccountTXpageState extends State<AccountTXpage> {
       floatingActionButton: widget.account.attributes.type == .asset
           ? NewTransactionFab(context: context, accountId: widget.account.id)
           : null,
-      body: HomeTransactions(
-        filters: TransactionFilters(account: widget.account),
-      ),
+      body: widget.account.attributes.type == .asset
+          ? Column(
+              children: <Widget>[
+                MonthlyExpenseChart(account: widget.account),
+                Expanded(
+                  child: HomeTransactions(
+                    filters: TransactionFilters(account: widget.account),
+                  ),
+                ),
+              ],
+            )
+          : HomeTransactions(
+              filters: TransactionFilters(account: widget.account),
+            ),
     );
   }
 }

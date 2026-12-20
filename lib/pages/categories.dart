@@ -17,6 +17,7 @@ import 'package:waterflyiii/pages/navigation.dart';
 import 'package:waterflyiii/settings.dart';
 import 'package:waterflyiii/stock.dart';
 import 'package:waterflyiii/theme.dart';
+import 'package:waterflyiii/widgets/monthly_expense_chart.dart';
 import 'package:waterflyiii/widgets/privacybutton.dart';
 
 final Logger log = Logger("Pages.Categories");
@@ -391,11 +392,18 @@ class CategoryLine extends StatelessWidget {
             ),
           ],
         ),
-        body: HomeTransactions(
-          filters: TransactionFilters(
-            category: category,
-            text: "date:${DateFormat("yyyy-MM").format(month)}-xx",
-          ),
+        body: Column(
+          children: <Widget>[
+            MonthlyExpenseChart(category: category),
+            Expanded(
+              child: HomeTransactions(
+                filters: TransactionFilters(
+                  category: category,
+                  text: "date:${DateFormat("yyyy-MM").format(month)}-xx",
+                ),
+              ),
+            ),
+          ],
         ),
       ),
       openColor: Theme.of(context).cardColor,

@@ -799,7 +799,7 @@ class _PiggyDetailsState extends State<PiggyDetails> {
 
               child: Text(MaterialLocalizations.of(context).closeButtonLabel),
             ),
-            FilledButton(
+            FilledButton.tonalIcon(
               onPressed: () async {
                 final PiggyBankSingle? newPiggy =
                     await showDialog<PiggyBankSingle>(
@@ -814,7 +814,8 @@ class _PiggyDetailsState extends State<PiggyDetails> {
                   currentPiggy = newPiggy.data;
                 });
               },
-              child: const Icon(Icons.price_change_outlined),
+              icon: const Icon(Icons.price_change_outlined, size: 18),
+              label: Text(S.of(context).piggyAddMoney),
             ),
             const SizedBox(width: 12),
           ],
