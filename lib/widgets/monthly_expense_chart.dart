@@ -99,10 +99,6 @@ class MonthlyExpenseChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CurrencyRead defaultCurrency = context
-        .read<FireflyService>()
-        .defaultCurrency;
-
     return Card(
       margin: const .symmetric(horizontal: 12, vertical: 8),
       clipBehavior: .antiAlias,
@@ -158,11 +154,7 @@ class MonthlyExpenseChart extends StatelessWidget {
                           ),
                         );
                       }
-                      return _buildChart(
-                        context,
-                        snapshot.data!,
-                        defaultCurrency,
-                      );
+                      return _buildChart(context, snapshot.data!);
                     },
               ),
             ),
@@ -172,11 +164,7 @@ class MonthlyExpenseChart extends StatelessWidget {
     );
   }
 
-  Widget _buildChart(
-    BuildContext context,
-    List<MonthlyExpensePoint> points,
-    CurrencyRead currency,
-  ) {
+  Widget _buildChart(BuildContext context, List<MonthlyExpensePoint> points) {
     // 均值作为「超支」阈值：高于均值 15% 记为偏高月份，标红提醒。
     final double avg = points.isEmpty
         ? 0
@@ -206,9 +194,9 @@ class MonthlyExpenseChart extends StatelessWidget {
           colorFn: (MonthlyExpensePoint e, _) =>
               (avg > 0 && e.amount > avg * 1.15) ? overColor : normalColor,
           labelAccessorFn: (MonthlyExpensePoint e, _) =>
-              currency.fmt(e.amount, decimalDigits: 0),
+              _compactAmount(e.amount),
           outsideLabelStyleAccessorFn: (_, _) =>
-              charts.TextStyleSpec(color: labelColor),
+              charts.TextStyleSpec(color: labelColor, fontSize: 10),
         ),
       ],
       animate: true,
@@ -232,4 +220,23 @@ class MonthlyExpensePoint {
 
   final String label;
   final double amount;
+}
+
+/// 把金额缩成能塞进窄柱单行的短标签。
+///
+/// 12 个月的图每根柱子很窄，[charts.BarLabelDecorator] 会把超宽标签
+/// 强制折行（如 `¥3,919` 折成 `¥3,9`/`19`）。这里用「万/千」缩写，
+/// 最宽也就 4 个字符，保证单行不折。
+String _compactAmount(double amount) {
+  if (amount >= 10000) {
+    final double v = amount / 10000;
+    return v >= 100
+        ? '${v.round()}万'
+        : '${v.toStringAsFixed(v >= 10 ? 0 : 1)}万';
+  }
+  if (amount >= 1000) {
+    final double v = amount / 1000;
+    return '${v.toStringAsFixed(v >= 100 ? 0 : 1)}千';
+  }
+  return amount.round().toString();
 }
